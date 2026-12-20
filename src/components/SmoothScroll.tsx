@@ -30,7 +30,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     lenisRef.current = lenis;
 
     // Connect Lenis to GSAP ScrollTrigger and sync velocity
-    lenis.on('scroll', (e: any) => {
+    lenis.on('scroll', (e) => {
       ScrollTrigger.update();
       useScrollStore.getState().setScrollVelocity(e.velocity);
     });

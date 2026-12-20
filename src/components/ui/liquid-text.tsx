@@ -1,7 +1,7 @@
 "use client";
 
 import { GemSmoke, type GemSmokeProps } from "@paper-design/shaders-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export interface LiquidTextProps extends Omit<GemSmokeProps, "width" | "height"> {
   text?: string;
@@ -54,10 +54,12 @@ export function LiquidText({
   className,
   ...shaderProps
 }: LiquidTextProps) {
+  const measurement = useRef<HTMLCanvasElement | null>(null);
   const [box, setBox] = useState<Box | null>(null);
 
   useEffect(() => {
-    const canvas = document.createElement("canvas");
+    measurement.current ??= document.createElement("canvas");
+    const canvas = measurement.current;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -91,12 +93,14 @@ export function LiquidText({
     const finalW = width ?? measuredW;
     const finalH = height ?? measuredH;
 
-    setBox({
-      w: finalW,
-      h: finalH,
-      ascent: measuredAscent,
-      lines,
-      lineH,
+    // The mask depends on browser font metrics. Keep the post-hydration measurement.
+    setBox(previous => {
+      if (previous && previous.w === finalW && previous.h === finalH &&
+          previous.ascent === measuredAscent && previous.lineH === lineH &&
+          previous.lines.length === lines.length && lines.every((line, i) => line === previous.lines[i])) {
+        return previous;
+      }
+      return { w: finalW, h: finalH, ascent: measuredAscent, lines, lineH };
     });
   }, [
     text,

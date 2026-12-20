@@ -94,7 +94,7 @@ export default function WorksGrid() {
     >
       <div ref={innerRef} className="flex flex-col gap-6 md:gap-8 p-4 md:p-6 lg:p-8 will-change-transform">
         {displayProjects.map((project, i) => (
-          <WorksProjectCard key={`${project.id}-${i}`} project={project} />
+          <WorksProjectCard key={`${project.id}-${i}`} project={project} loopCopy={i >= PROJECTS.length} />
         ))}
       </div>
     </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useScrollStore } from '@/store/useScrollStore';
 import { PERSONAL } from '@/lib/constants';
@@ -18,22 +18,29 @@ export default function Preloader() {
 
   const [displayPercent, setDisplayPercent] = useState(0);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // An in-app contact link should reveal the scroll, without replaying the intro.
+    if (useScrollStore.getState().isLoaded && window.location.hash === '#contact') {
+      if (containerRef.current) containerRef.current.style.display = 'none';
+      return;
+    }
+
     const letters = PERSONAL.initials.split('');
     const scrambleLetters = ['X', 'Z', 'Y', 'A', 'W', 'V', 'K', 'Q', 'H', 'M'];
     let scrambleInterval: NodeJS.Timeout;
 
     // ─── Scramble Monogram Text ───
-    if (textRef.current) {
+    const text = textRef.current;
+    if (text) {
       let count = 0;
       scrambleInterval = setInterval(() => {
         if (count < 8) {
-          textRef.current!.innerText = letters
+          text.innerText = letters
             .map(() => scrambleLetters[Math.floor(Math.random() * scrambleLetters.length)])
             .join('');
           count++;
         } else {
-          textRef.current!.innerText = PERSONAL.initials;
+          text.innerText = PERSONAL.initials;
           clearInterval(scrambleInterval);
         }
       }, 150);
@@ -41,10 +48,12 @@ export default function Preloader() {
 
     // ─── Animate Loading Progress ───
     const progressObj = { value: 0 };
+    let peelTimeline: gsap.core.Timeline | undefined;
+    let lastPercent = -1;
     const timeline = gsap.timeline({
       onComplete: () => {
         // Peel panels away
-        const peelTimeline = gsap.timeline({
+        peelTimeline = gsap.timeline({
           onComplete: () => {
             setLoaded(true);
             // Hide the container fully to allow interactions
@@ -99,6 +108,8 @@ export default function Preloader() {
       ease: 'power2.out',
       onUpdate: () => {
         const rounded = Math.floor(progressObj.value);
+        if (rounded === lastPercent) return;
+        lastPercent = rounded;
         setDisplayPercent(rounded);
         setLoadProgress(rounded);
         if (percentRef.current) {
@@ -110,6 +121,7 @@ export default function Preloader() {
     return () => {
       clearInterval(scrambleInterval);
       timeline.kill();
+      peelTimeline?.kill();
     };
   }, [setLoaded, setLoadProgress]);
 

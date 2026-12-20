@@ -1,8 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import { useScrollStore } from '@/store/useScrollStore';
+
+const subscribe = () => () => {};
+const hasFinePointer = () => window.matchMedia('(pointer: fine)').matches;
 
 export default function CustomCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
@@ -11,7 +14,7 @@ export default function CustomCursor() {
   const cursorVariant = useScrollStore((s) => s.cursorVariant);
   const cursorLabel = useScrollStore((s) => s.cursorLabel);
   const cursorColor = useScrollStore((s) => s.cursorColor);
-  const [isVisible, setIsVisible] = useState(false);
+  const isVisible = useSyncExternalStore(subscribe, hasFinePointer, () => false);
 
   // Automatically reset cursor state whenever route/page changes
   useEffect(() => {
@@ -20,10 +23,7 @@ export default function CustomCursor() {
 
   useEffect(() => {
     // Only mount on desktop with cursor support
-    const isFinePointer = window.matchMedia('(pointer: fine)').matches;
-    if (!isFinePointer) return;
-
-    setIsVisible(true);
+    if (!isVisible) return;
 
     const mouse = { x: -100, y: -100 };
     const ring = { x: -100, y: -100 };
@@ -57,7 +57,7 @@ export default function CustomCursor() {
       window.removeEventListener('mousemove', handleMouseMove);
       cancelAnimationFrame(animFrameId);
     };
-  }, []);
+  }, [isVisible]);
 
   if (!isVisible || cursorVariant === 'hidden') return null;
 

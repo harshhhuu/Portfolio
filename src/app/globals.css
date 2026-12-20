@@ -152,5 +152,5 @@ html.lenis, html.lenis body {
 
 @media (pointer: coarse), (prefers-reduced-motion: reduce) {
   .works-stream { overflow-y: auto; padding-top: 5.5rem; }
-  .works-stream .works-card:nth-child(n+7) { display: none; }
+  .works-stream .works-card[data-loop-copy] { display: none; }
 }

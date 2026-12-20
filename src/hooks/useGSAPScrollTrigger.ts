@@ -115,7 +115,7 @@ export function useGSAPScrollTrigger() {
     };
 
     const splitTexts = gsap.utils.toArray<HTMLElement>('.split-text');
-    const splitRevealAnimations: any[] = [];
+    const splitRevealAnimations: gsap.core.Tween[] = [];
 
     splitTexts.forEach((el) => {
       // Set accessibility label
@@ -147,7 +147,7 @@ export function useGSAPScrollTrigger() {
 
     // Scroll reveal animations for elements
     const reveals = gsap.utils.toArray<HTMLElement>('.reveal-on-scroll');
-    const revealTriggers: any[] = [];
+    const revealTriggers: gsap.core.Tween[] = [];
     reveals.forEach((el) => {
       const anim = gsap.fromTo(
         el,

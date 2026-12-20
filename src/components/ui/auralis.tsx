@@ -118,12 +118,13 @@ const Auralis = ({
     };
 
     const program = gl.createProgram()!;
-    gl.attachShader(program, createShader(gl.VERTEX_SHADER, vertexShaderGLSL));
-    gl.attachShader(
-      program,
-      createShader(gl.FRAGMENT_SHADER, fragmentShaderGLSL),
-    );
+    const vertex = createShader(gl.VERTEX_SHADER, vertexShaderGLSL);
+    const fragment = createShader(gl.FRAGMENT_SHADER, fragmentShaderGLSL);
+    gl.attachShader(program, vertex);
+    gl.attachShader(program, fragment);
     gl.linkProgram(program);
+    gl.deleteShader(vertex);
+    gl.deleteShader(fragment);
     gl.useProgram(program);
 
     const buffer = gl.createBuffer();
@@ -166,6 +167,9 @@ const Auralis = ({
     // Pre-allocate colors array outside render loop (avoids Float32Array alloc every frame)
     const colorsFlat = new Float32Array(colors.slice(0, 3).flatMap(hexToRgb));
 
+    gl.uniform1f(locs.grain, grain);
+    gl.uniform3fv(locs.colors, colorsFlat);
+
     let raf: number;
     const render = (t: number) => {
       raf = requestAnimationFrame(render);
@@ -173,8 +177,6 @@ const Auralis = ({
 
       gl.uniform2f(locs.res, canvas.width, canvas.height);
       gl.uniform1f(locs.time, t * 0.001 * speed);
-      gl.uniform1f(locs.grain, grain);
-      gl.uniform3fv(locs.colors, colorsFlat);
 
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
@@ -184,6 +186,8 @@ const Auralis = ({
       io.disconnect();
       ro.disconnect();
       cancelAnimationFrame(raf);
+      gl.useProgram(null);
+      gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
     };
   }, [colors, speed, grain]);

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 
 export type WaterRippleImageProps = {
   /** Image source URL */
@@ -151,6 +151,8 @@ function createProgram(gl: WebGLRenderingContext, vs: string, fs: string) {
   gl.attachShader(prog, v);
   gl.attachShader(prog, f);
   gl.linkProgram(prog);
+  gl.deleteShader(v);
+  gl.deleteShader(f);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
     const info = gl.getProgramInfoLog(prog);
     gl.deleteProgram(prog);
@@ -179,7 +181,9 @@ export default function WaterRippleImage({
   const animRef = useRef<number | null>(null);
 
   const paramsRef = useRef({ blueish, scale, illumination, surfaceDistortion, waterDistortion });
-  paramsRef.current = { blueish, scale, illumination, surfaceDistortion, waterDistortion };
+  useLayoutEffect(() => {
+    paramsRef.current = { blueish, scale, illumination, surfaceDistortion, waterDistortion };
+  }, [blueish, scale, illumination, surfaceDistortion, waterDistortion]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -247,9 +251,10 @@ export default function WaterRippleImage({
         gl.uniform1f(u['u_img_ratio'], imgRatio);
       };
       img.src = srcUrl;
+      return img;
     };
 
-    loadImage(src);
+    const image = loadImage(src);
 
     // sizing (capped at 1.5 DPR — the 10-iteration surface_noise loop is the GPU bottleneck, not pixel clarity)
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -301,10 +306,14 @@ export default function WaterRippleImage({
     animRef.current = requestAnimationFrame(render);
 
     return () => {
+      image.onload = null;
+      imgRef.current = null;
+      gl.deleteBuffer(vbo);
       io.disconnect();
       ro.disconnect();
       if (animRef.current) cancelAnimationFrame(animRef.current);
       if (texRef.current) gl.deleteTexture(texRef.current);
+      texRef.current = null;
       gl.useProgram(null);
       if (programRef.current) gl.deleteProgram(programRef.current);
     };

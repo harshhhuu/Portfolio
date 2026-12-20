@@ -42,9 +42,10 @@ export const HorizonHero = () => {
   const smoothCameraPos = useRef({ x: 0, y: 30, z: 300 });
   const smoothVelocity = useRef(0);
   const customTime = useRef(0);
-  const prevTime = useRef(Date.now());
+  const [startTime] = useState(Date.now);
+  const prevTime = useRef(startTime);
   const prevSection = useRef(0);
-  
+
   const scrollProgressValue = useRef(0);
   const currentSectionValue = useRef(0);
   const [isReady, setIsReady] = useState(false);
@@ -65,12 +66,60 @@ export const HorizonHero = () => {
     targetCameraZ: 300,
   });
 
+  // Comet parameters
+  const cometMeshRef = useRef<THREE.Group | null>(null);
+  const cometLightRef = useRef<THREE.PointLight | null>(null);
+  const cometParticlesRef = useRef<THREE.Points | null>(null);
+  const smoothScrollProgress = useRef<number>(0);
+  const particleCount = 800; // Increased density for smooth structured tail
+
+  // Precomputed curve points & tangents to optimize rendering loop (avoiding spline calculations per frame)
+  const cometCurveData = React.useMemo(() => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(650, 240, -400),   // Shifted further right (start, outside view)
+      new THREE.Vector3(450, 175, -280),   // Shifted further right (Section 0 top-right)
+      new THREE.Vector3(220, 60, -140),    // Shifted further right (Curved transition)
+      new THREE.Vector3(0, -35, -40),      // Section 1 swoop low near mountains
+      new THREE.Vector3(-150, -80, -350),  // Curved transition
+      new THREE.Vector3(-350, -120, -750), // Section 2 far bottom-left
+      new THREE.Vector3(-450, -140, -950)  // Far bottom-left (end, outside view)
+    ]);
+
+    const sampleCount = 1000;
+    const points: THREE.Vector3[] = [];
+    const tangents: THREE.Vector3[] = [];
+    for (let i = 0; i <= sampleCount; i++) {
+      const u = i / sampleCount;
+      points.push(curve.getPointAt(u));
+      tangents.push(curve.getTangentAt(u));
+    }
+
+    return { curve, points, tangents, sampleCount };
+  }, []);
+
+  // Pre-allocated reusable vectors to prevent garbage collection pressure and layout stutters in render loop
+  const mathRefs = React.useMemo(() => ({
+    pos: new THREE.Vector3(),
+    tangent: new THREE.Vector3(),
+    up: new THREE.Vector3(0, 1, 0),
+    normal: new THREE.Vector3(),
+    binormal: new THREE.Vector3(),
+    waveOffset: new THREE.Vector3(),
+    offset1: new THREE.Vector3(),
+    offset2: new THREE.Vector3(),
+    splitDir: new THREE.Vector3(),
+    headPos: new THREE.Vector3(),
+    headTangent: new THREE.Vector3(),
+    headNormal: new THREE.Vector3(),
+    headBinormal: new THREE.Vector3()
+  }), []);
+
   // Initialize Three.js
   useEffect(() => {
     if (!isLoaded || !canvasRef.current) return;
 
     const refs = threeRefs.current;
-    
+
     // Scene setup
     refs.scene = new THREE.Scene();
     refs.scene.fog = new THREE.FogExp2(0x0E0E12, 0.0003);
@@ -121,13 +170,13 @@ export const HorizonHero = () => {
 
     // Start animation
     animate();
-    
+
     // Mark as ready
     setIsReady(true);
 
     function createStarField() {
       const starCount = 1200;
-      
+
       for (let i = 0; i < 3; i++) {
         const geometry = new THREE.BufferGeometry();
         const positions = new Float32Array(starCount * 3);
@@ -153,7 +202,7 @@ export const HorizonHero = () => {
           } else {
             color.setHSL(0.55, 0.2, 0.8); // Muted sky
           }
-          
+
           colors[j * 3] = color.r;
           colors[j * 3 + 1] = color.g;
           colors[j * 3 + 2] = color.b;
@@ -176,16 +225,16 @@ export const HorizonHero = () => {
             varying vec3 vColor;
             uniform float time;
             uniform float depth;
-            
+
             void main() {
               vColor = color;
               vec3 pos = position;
-              
+
               // Slow rotation based on depth
               float angle = time * 0.02 * (1.0 - depth * 0.25);
               mat2 rot = mat2(cos(angle), -sin(angle), sin(angle), cos(angle));
               pos.xy = rot * pos.xy;
-              
+
               vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
               gl_PointSize = size * (350.0 / -mvPosition.z);
               gl_Position = projectionMatrix * mvPosition;
@@ -193,11 +242,11 @@ export const HorizonHero = () => {
           `,
           fragmentShader: `
             varying vec3 vColor;
-            
+
             void main() {
               float dist = length(gl_PointCoord - vec2(0.5));
               if (dist > 0.5) discard;
-              
+
               float opacity = 1.0 - smoothstep(0.0, 0.5, dist);
               gl_FragColor = vec4(vColor, opacity);
             }
@@ -226,15 +275,15 @@ export const HorizonHero = () => {
           varying vec2 vUv;
           varying float vElevation;
           uniform float time;
-          
+
           void main() {
             vUv = uv;
             vec3 pos = position;
-            
+
             float elevation = sin(pos.x * 0.008 + time) * cos(pos.y * 0.008 + time) * 35.0;
             pos.z += elevation;
             vElevation = elevation;
-            
+
             gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
           }
         `,
@@ -245,14 +294,14 @@ export const HorizonHero = () => {
           uniform float time;
           varying vec2 vUv;
           varying float vElevation;
-          
+
           void main() {
             float mixFactor = sin(vUv.x * 8.0 + time * 0.2) * cos(vUv.y * 8.0 + time * 0.2);
             vec3 color = mix(color1, color2, mixFactor * 0.5 + 0.5);
-            
+
             float alpha = opacity * (1.0 - length(vUv - 0.5) * 2.0);
             alpha *= 1.0 + vElevation * 0.008;
-            
+
             gl_FragColor = vec4(color, alpha);
           }
         `,
@@ -280,16 +329,16 @@ export const HorizonHero = () => {
       layers.forEach((layer, index) => {
         const points: THREE.Vector2[] = [];
         const segments = 40;
-        
+
         for (let i = 0; i <= segments; i++) {
           const x = (i / segments - 0.5) * 1200;
           // Mathematical noise function for mountain ridges
-          const y = Math.sin(i * 0.15) * layer.height + 
+          const y = Math.sin(i * 0.15) * layer.height +
                    Math.sin(i * 0.07) * layer.height * 0.6 +
                    Math.cos(i * 0.3) * layer.height * 0.25 - 120;
           points.push(new THREE.Vector2(x, y));
         }
-        
+
         points.push(new THREE.Vector2(6000, -400));
         points.push(new THREE.Vector2(-6000, -400));
 
@@ -320,6 +369,374 @@ export const HorizonHero = () => {
       refs.locations = locations;
     }
 
+    function createComet() {
+      const refs = threeRefs.current;
+      if (!refs.scene) return;
+
+      // Group to hold double core
+      const cometGroup = new THREE.Group();
+
+      // 1. Emissive deep outer core (warm peach glow envelope)
+      const deepOuterGeom = new THREE.SphereGeometry(7.0, 16, 16);
+      const deepOuterMat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(2.5, 1.5, 0.8), // Warm peach outer glow (HDR boost)
+        transparent: true,
+        opacity: 0.35,
+        blending: THREE.AdditiveBlending
+      });
+      const deepOuterCore = new THREE.Mesh(deepOuterGeom, deepOuterMat);
+      cometGroup.add(deepOuterCore);
+
+      // 2. Emissive outer core (warm golden glow)
+      const outerGeom = new THREE.SphereGeometry(4.5, 16, 16);
+      const outerMat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(3.0, 2.2, 1.2), // Warm golden glow (HDR boost)
+        transparent: true,
+        opacity: 0.85,
+        blending: THREE.AdditiveBlending
+      });
+      const outerCore = new THREE.Mesh(outerGeom, outerMat);
+      cometGroup.add(outerCore);
+
+      // 3. Super-hot inner core (bright white)
+      const innerGeom = new THREE.SphereGeometry(2.5, 12, 12);
+      const innerMat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(4.0, 4.0, 4.0), // White (HDR boost)
+      });
+      const innerCore = new THREE.Mesh(innerGeom, innerMat);
+      cometGroup.add(innerCore);
+
+      refs.scene.add(cometGroup);
+      cometGroup.frustumCulled = false;
+      cometMeshRef.current = cometGroup;
+
+      // Comet light casting warm golden halos
+      const light = new THREE.PointLight(0xD4A574, 120, 450, 1.2);
+      refs.scene.add(light);
+      cometLightRef.current = light;
+
+      // Double trail particle geometry
+      const pGeom = new THREE.BufferGeometry();
+      const pPositions = new Float32Array(particleCount * 2 * 3);
+      const pColors = new Float32Array(particleCount * 2 * 3);
+      // Tail gradients depend only on the particle index. Upload them once.
+      const cc = {
+        c1: new THREE.Color(),
+        c2: new THREE.Color(),
+        c1Start: new THREE.Color(0xFFF8EE),
+        c1Mid: new THREE.Color(0xE8C9A0),
+        c1End: new THREE.Color(0xB8896A),
+        c2Start: new THREE.Color(0xFFF8EE),
+        c2Mid: new THREE.Color(0xC9A0A0),
+        c2End: new THREE.Color(0x8A7080),
+      };
+
+      for (let i = 0; i < particleCount; i++) {
+        const t = i / (particleCount - 1);
+        const idx1 = i * 2;
+        const idx2 = idx1 + 1;
+        if (t < 0.15) {
+          cc.c1.lerpColors(cc.c1Start, cc.c1Mid, t / 0.15);
+        } else {
+          cc.c1.lerpColors(cc.c1Mid, cc.c1End, (t - 0.15) / 0.85);
+        }
+        pColors[idx1 * 3] = cc.c1.r;
+        pColors[idx1 * 3 + 1] = cc.c1.g;
+        pColors[idx1 * 3 + 2] = cc.c1.b;
+
+        if (t < 0.15) {
+          cc.c2.lerpColors(cc.c2Start, cc.c2Mid, t / 0.15);
+        } else {
+          cc.c2.lerpColors(cc.c2Mid, cc.c2End, (t - 0.15) / 0.85);
+        }
+        pColors[idx2 * 3] = cc.c2.r;
+        pColors[idx2 * 3 + 1] = cc.c2.g;
+        pColors[idx2 * 3 + 2] = cc.c2.b;
+
+      }
+
+      const pSizes = new Float32Array(particleCount * 2);
+
+      pGeom.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+      pGeom.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
+      pGeom.setAttribute('size', new THREE.BufferAttribute(pSizes, 1));
+
+      // Custom shader material for soft glowing flares
+      const pMat = new THREE.ShaderMaterial({
+        uniforms: {
+          time: { value: 0 }
+        },
+        vertexShader: `
+          attribute float size;
+          attribute vec3 color;
+          varying vec3 vColor;
+          varying float vDepth;
+
+          void main() {
+            vColor = color;
+            vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+            gl_PointSize = size * (380.0 / -mvPosition.z);
+            // Limit maximum point size to prevent giant close-up circles
+            gl_PointSize = min(gl_PointSize, 32.0);
+            vDepth = -mvPosition.z;
+            gl_Position = projectionMatrix * mvPosition;
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vColor;
+          varying float vDepth;
+
+          void main() {
+            float dist = length(gl_PointCoord - vec2(0.5));
+            if (dist > 0.5) discard;
+
+            float glow = 1.0 - smoothstep(0.0, 0.5, dist);
+            glow = pow(glow, 2.0) * 1.5;
+
+            // Smoothly fade out particles that are too close to the camera (between 25 and 100 units)
+            float alphaFactor = smoothstep(25.0, 100.0, vDepth);
+
+            // Boost color brightness to exceed bloom threshold (HDR effect)
+            gl_FragColor = vec4(vColor * 2.0, glow * alphaFactor);
+          }
+        `,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+
+      const particles = new THREE.Points(pGeom, pMat);
+      // Disable frustum culling — particle positions are updated via buffer each frame
+      // but Three.js never recomputes the bounding sphere from all-zero initial positions,
+      // causing the entire Points object to vanish when camera parallax shifts the frustum.
+      particles.frustumCulled = false;
+      refs.scene.add(particles);
+      cometParticlesRef.current = particles;
+    }
+
+    function animate() {
+      const refs = threeRefs.current;
+      refs.animationId = requestAnimationFrame(animate);
+
+      const now = Date.now();
+      const delta = (now - prevTime.current) * 0.001;
+      prevTime.current = now;
+
+      // Single Zustand read per frame (batched)
+      const store = useScrollStore.getState();
+
+      const storeVelocity = store.scrollVelocity;
+      smoothVelocity.current += (storeVelocity - smoothVelocity.current) * 0.1;
+
+      // Time accelerates significantly based on scroll velocity for WebGL reaction
+      customTime.current += delta * (1.0 + Math.abs(smoothVelocity.current) * 0.15);
+      const time = customTime.current;
+
+      // Update stars rotation
+      refs.stars.forEach((starField) => {
+        if (starField.material && 'uniforms' in starField.material) {
+          (starField.material as THREE.ShaderMaterial).uniforms.time.value = time;
+        }
+      });
+
+      // Update nebula waving
+      if (refs.nebula && refs.nebula.material && 'uniforms' in refs.nebula.material) {
+        (refs.nebula.material as THREE.ShaderMaterial).uniforms.time.value = time * 0.4;
+      }
+
+      // Camera Easing & Mouse Parallax
+      if (refs.camera && refs.targetCameraZ !== undefined) {
+        const smoothingFactor = 0.04;
+
+        const mouseX = store.mouseX;
+        const mouseY = store.mouseY;
+
+        // Calculate smooth translation
+        smoothCameraPos.current.x += (refs.targetCameraX - smoothCameraPos.current.x) * smoothingFactor;
+        smoothCameraPos.current.y += (refs.targetCameraY - smoothCameraPos.current.y) * smoothingFactor;
+        smoothCameraPos.current.z += (refs.targetCameraZ - smoothCameraPos.current.z) * smoothingFactor;
+
+        // Subtle float + Mouse Parallax
+        const floatX = Math.sin(time * 0.08) * 1.5 + mouseX * 15;
+        const floatY = Math.cos(time * 0.12) * 1.0 + mouseY * 10;
+
+        refs.camera.position.x = smoothCameraPos.current.x + floatX;
+        refs.camera.position.y = smoothCameraPos.current.y + floatY;
+        refs.camera.position.z = smoothCameraPos.current.z;
+
+        // Camera faces the horizon center
+        refs.camera.lookAt(0, 15, -600);
+      }
+
+      // Parallax mountains
+      refs.mountains.forEach((mountain) => {
+        const idx = mountain.userData.index;
+        const factor = 1.0 + idx * 0.4;
+        mountain.position.x = Math.sin(time * 0.08) * 1.2 * factor;
+        mountain.position.y = Math.cos(time * 0.12) * 0.6 * factor;
+      });
+
+      // Update Comet Flight along the scroll progress path
+      if (cometMeshRef.current && cometLightRef.current && cometParticlesRef.current) {
+        const currentScroll = store.scrollProgress;
+
+        // Smoothly ease the scroll progress for inertia (makes it glide beautifully)
+        smoothScrollProgress.current += (currentScroll - smoothScrollProgress.current) * 0.05;
+
+        const u_start = 0.15;
+        const u_end = 0.85;
+        const u_head = u_start + smoothScrollProgress.current * (u_end - u_start);
+
+        const velocityStretch = Math.min(0.12, Math.abs(smoothVelocity.current) * 0.005);
+        const tailLength = 0.18 + velocityStretch; // 18% of curve length + dynamic stretch
+
+        // Helper function to fetch precomputed position & tangent along the curve
+        const getPrecomputedData = (uVal: number, outPos: THREE.Vector3, outTangent: THREE.Vector3) => {
+          const uClamped = Math.max(0, Math.min(1, uVal));
+          const indexFloat = uClamped * cometCurveData.sampleCount;
+          const index0 = Math.floor(indexFloat);
+          const index1 = Math.min(cometCurveData.sampleCount, index0 + 1);
+          const tVal = indexFloat - index0;
+
+          outPos.lerpVectors(cometCurveData.points[index0], cometCurveData.points[index1], tVal);
+          outTangent.lerpVectors(cometCurveData.tangents[index0], cometCurveData.tangents[index1], tVal).normalize();
+        };
+
+        const m = mathRefs;
+
+        // Get head position and tangent from precomputed data (O(1) lookup!)
+        getPrecomputedData(u_head, m.headPos, m.headTangent);
+
+        // Compute coordinate frame perpendicular to tangent at the head to apply wave flutter
+        m.up.set(0, 1, 0);
+        if (Math.abs(m.headTangent.y) > 0.99) {
+          m.up.set(1, 0, 0);
+        }
+        m.headNormal.crossVectors(m.headTangent, m.up);
+        if (m.headNormal.lengthSq() < 0.0001) {
+          m.headNormal.set(1, 0, 0);
+        } else {
+          m.headNormal.normalize();
+        }
+        m.headBinormal.crossVectors(m.headTangent, m.headNormal).normalize();
+
+        // Head wave flutter
+        const headWaveX = Math.cos(time * 6.0) * 1.5;
+        const headWaveY = Math.sin(time * 5.0) * 2.0;
+
+        m.headPos.addScaledVector(m.headNormal, headWaveX);
+        m.headPos.addScaledVector(m.headBinormal, headWaveY);
+
+        // Calculate distance to camera to prevent close-up camera clipping / screen-blocking
+        // Uses the base scroll-driven camera position (without mouse parallax) so that
+        // moving the cursor doesn't abruptly trigger the proximity fade
+        let headScale = 1.0;
+        if (refs.camera) {
+          const scp = smoothCameraPos.current;
+          const dx = m.headPos.x - scp.x;
+          const dy = m.headPos.y - scp.y;
+          const dz = m.headPos.z - scp.z;
+          const distToCamera = Math.sqrt(dx * dx + dy * dy + dz * dz);
+          if (distToCamera < 130) {
+            headScale = Math.max(0.0, (distToCamera - 25) / 105);
+          }
+        }
+        cometMeshRef.current.scale.setScalar(headScale);
+        cometMeshRef.current.position.copy(m.headPos);
+        cometLightRef.current.position.copy(m.headPos);
+
+        // Pulsating light intensity matching the bloom effect and scaled down near the camera
+        cometLightRef.current.intensity = (120 + Math.sin(time * 6.0) * 40) * (1.0 - smoothScrollProgress.current * 0.4) * headScale;
+
+        // Populate positions, colors, and sizes for the double-branched tail
+        const particlesGeo = cometParticlesRef.current.geometry;
+        const positions = particlesGeo.attributes.position.array as Float32Array;
+        const sizes = particlesGeo.attributes.size.array as Float32Array;
+
+        // Split branch direction (curves away on normal/binormal diagonal plane)
+        m.splitDir.copy(m.headNormal).multiplyScalar(0.4).addScaledVector(m.headBinormal, -0.9).normalize();
+        const t_split = 0.08; // Point along the tail where the split starts to diverge
+
+        for (let i = 0; i < particleCount; i++) {
+          const t = i / (particleCount - 1);
+
+          // Sample parameter u goes from u_head (at t = 0) back to u_head - tailLength (at t = 1)
+          const u = u_head - t * tailLength;
+
+          // Get precomputed position and tangent along the curve
+          getPrecomputedData(u, m.pos, m.tangent);
+
+          // Compute local frame perpendicular to the curve tangent at this point
+          m.up.set(0, 1, 0);
+          if (Math.abs(m.tangent.y) > 0.99) {
+            m.up.set(1, 0, 0);
+          }
+          m.normal.crossVectors(m.tangent, m.up);
+          if (m.normal.lengthSq() < 0.0001) {
+            m.normal.set(1, 0, 0);
+          } else {
+            m.normal.normalize();
+          }
+          m.binormal.crossVectors(m.tangent, m.normal).normalize();
+
+          // Wave flutter propagating down the tail
+          const waveX = Math.cos(time * 6.0 - t * 8.0) * 1.5 * (1.0 - t);
+          const waveY = Math.sin(time * 5.0 - t * 10.0) * 2.0 * (1.0 - t);
+
+          m.waveOffset.copy(m.normal).multiplyScalar(waveX).addScaledVector(m.binormal, waveY);
+
+          // Max radius of the tail tube (expands on fast scroll)
+          const maxRadius = 10.0 + velocityStretch * 30.0;
+
+          // ─── Branch 1: Main Cyan/Blue Tail (Structured twisting filaments) ───
+          const filamentId1 = i % 5;
+          const angle1 = (filamentId1 / 5) * Math.PI * 2 + t * 4.0 + time * 1.5;
+          const r1 = maxRadius * Math.pow(1.0 - t, 0.6) * (0.85 + 0.15 * Math.sin(t * 8.0 - time * 6.0));
+
+          m.offset1.copy(m.normal).multiplyScalar(Math.cos(angle1) * r1).addScaledVector(m.binormal, Math.sin(angle1) * r1);
+          // Random micro-dispersion for organic feel
+          m.offset1.x += (Math.random() - 0.5) * 2.0 * (1.0 - t);
+          m.offset1.y += (Math.random() - 0.5) * 2.0 * (1.0 - t);
+          m.offset1.z += (Math.random() - 0.5) * 2.0 * (1.0 - t);
+
+          const idx1 = i * 2;
+          positions[idx1 * 3] = m.pos.x + m.offset1.x + m.waveOffset.x;
+          positions[idx1 * 3 + 1] = m.pos.y + m.offset1.y + m.waveOffset.y;
+          positions[idx1 * 3 + 2] = m.pos.z + m.offset1.z + m.waveOffset.z;
+
+          // Enhanced sizes for a bold, non-sparkly look, swelling on scroll
+          sizes[idx1] = 26.0 * Math.pow(1.0 - t, 0.5) * (0.8 + 0.2 * Math.random()) * (1.0 + velocityStretch * 3.0);
+
+          // ─── Branch 2: Hot Pink/Magenta Split Tail (Curves away) ───
+          const separation = t > t_split ? (55.0 + velocityStretch * 120.0) * Math.pow(t - t_split, 1.3) : 0;
+          const filamentId2 = (i + 2) % 4;
+          const angle2 = (filamentId2 / 4) * Math.PI * 2 - t * 3.0 - time * 1.2;
+          const r2 = maxRadius * 0.75 * Math.pow(1.0 - t, 0.7) * (0.8 + 0.2 * Math.sin(t * 10.0 - time * 5.0));
+
+          m.offset2.copy(m.splitDir).multiplyScalar(separation);
+          m.offset2.addScaledVector(m.normal, Math.cos(angle2) * r2).addScaledVector(m.binormal, Math.sin(angle2) * r2);
+          // Random micro-dispersion
+          m.offset2.x += (Math.random() - 0.5) * 1.5 * (1.0 - t);
+          m.offset2.y += (Math.random() - 0.5) * 1.5 * (1.0 - t);
+          m.offset2.z += (Math.random() - 0.5) * 1.5 * (1.0 - t);
+
+          const idx2 = i * 2 + 1;
+          positions[idx2 * 3] = m.pos.x + m.offset2.x + m.waveOffset.x;
+          positions[idx2 * 3 + 1] = m.pos.y + m.offset2.y + m.waveOffset.y;
+          positions[idx2 * 3 + 2] = m.pos.z + m.offset2.z + m.waveOffset.z;
+
+          sizes[idx2] = 20.0 * Math.pow(1.0 - t, 0.6) * (0.8 + 0.2 * Math.random()) * (1.0 + velocityStretch * 3.0);
+        }
+
+        particlesGeo.attributes.position.needsUpdate = true;
+        particlesGeo.attributes.size.needsUpdate = true;
+      }
+
+      if (refs.composer) {
+        refs.composer.render();
+      }
+    }
+
     // Handle resize (debounced to prevent resize-storm during window dragging)
     let resizeTimer: ReturnType<typeof setTimeout>;
     const handleResize = () => {
@@ -338,482 +755,59 @@ export const HorizonHero = () => {
 
     // Cleanup
     return () => {
-      if (refs.animationId) {
+      if (refs.animationId !== null) {
         cancelAnimationFrame(refs.animationId);
       }
       clearTimeout(resizeTimer);
 
       window.removeEventListener('resize', handleResize);
 
-      refs.stars.forEach(starField => {
-        starField.geometry.dispose();
-        if (Array.isArray(starField.material)) {
-          starField.material.forEach(m => m.dispose());
-        } else {
-          starField.material.dispose();
+      refs.scene?.traverse(object => {
+        if (object instanceof THREE.Mesh || object instanceof THREE.Points) {
+          object.geometry.dispose();
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          materials.forEach(material => material.dispose());
         }
       });
-
-      refs.mountains.forEach(mountain => {
-        mountain.geometry.dispose();
-        if (Array.isArray(mountain.material)) {
-          mountain.material.forEach(m => m.dispose());
-        } else {
-          mountain.material.dispose();
-        }
-      });
-
-      if (refs.nebula) {
-        refs.nebula.geometry.dispose();
-        if (Array.isArray(refs.nebula.material)) {
-          refs.nebula.material.forEach(m => m.dispose());
-        } else {
-          refs.nebula.material.dispose();
-        }
-      }
-
-      if (refs.renderer) {
-        refs.renderer.dispose();
-      }
+      bloomPass.dispose();
+      renderPass.dispose();
+      refs.composer?.dispose();
+      refs.renderer?.dispose();
+      refs.stars.length = 0;
+      refs.mountains.length = 0;
+      refs.scene = null;
+      refs.camera = null;
+      refs.renderer = null;
+      refs.composer = null;
+      refs.nebula = null;
+      refs.animationId = null;
+      cometMeshRef.current = null;
+      cometLightRef.current = null;
+      cometParticlesRef.current = null;
     };
-  }, [isLoaded]);
-
-  // Comet parameters
-  const cometMeshRef = useRef<THREE.Group | null>(null);
-  const cometLightRef = useRef<THREE.PointLight | null>(null);
-  const cometParticlesRef = useRef<THREE.Points | null>(null);
-  const smoothScrollProgress = useRef<number>(0);
-  const particleCount = 800; // Increased density for smooth structured tail
-
-  // Precomputed curve points & tangents to optimize rendering loop (avoiding spline calculations per frame)
-  const cometCurveData = React.useMemo(() => {
-    const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(650, 240, -400),   // Shifted further right (start, outside view)
-      new THREE.Vector3(450, 175, -280),   // Shifted further right (Section 0 top-right)
-      new THREE.Vector3(220, 60, -140),    // Shifted further right (Curved transition)
-      new THREE.Vector3(0, -35, -40),      // Section 1 swoop low near mountains
-      new THREE.Vector3(-150, -80, -350),  // Curved transition
-      new THREE.Vector3(-350, -120, -750), // Section 2 far bottom-left
-      new THREE.Vector3(-450, -140, -950)  // Far bottom-left (end, outside view)
-    ]);
-
-    const sampleCount = 1000;
-    const points: THREE.Vector3[] = [];
-    const tangents: THREE.Vector3[] = [];
-    for (let i = 0; i <= sampleCount; i++) {
-      const u = i / sampleCount;
-      points.push(curve.getPointAt(u));
-      tangents.push(curve.getTangentAt(u));
-    }
-
-    return { curve, points, tangents, sampleCount };
-  }, []);
-
-  // Pre-allocated reusable vectors to prevent garbage collection pressure and layout stutters in render loop
-  const mathRefs = useRef({
-    pos: new THREE.Vector3(),
-    tangent: new THREE.Vector3(),
-    up: new THREE.Vector3(0, 1, 0),
-    normal: new THREE.Vector3(),
-    binormal: new THREE.Vector3(),
-    waveOffset: new THREE.Vector3(),
-    offset1: new THREE.Vector3(),
-    offset2: new THREE.Vector3(),
-    splitDir: new THREE.Vector3(),
-    headPos: new THREE.Vector3(),
-    headTangent: new THREE.Vector3(),
-    headNormal: new THREE.Vector3(),
-    headBinormal: new THREE.Vector3()
-  });
-
-  // Pre-allocated Color objects to avoid GC pressure in the comet particle loop
-  // (eliminates ~96K allocations/sec at 60fps)
-  const cometColors = useRef({
-    c1: new THREE.Color(),
-    c2: new THREE.Color(),
-    c1Start: new THREE.Color(0xFFF8EE),
-    c1Mid: new THREE.Color(0xE8C9A0),
-    c1End: new THREE.Color(0xB8896A),
-    c2Start: new THREE.Color(0xFFF8EE),
-    c2Mid: new THREE.Color(0xC9A0A0),
-    c2End: new THREE.Color(0x8A7080),
-  });
-
-  const createComet = () => {
-    const refs = threeRefs.current;
-    if (!refs.scene) return;
-
-    // Group to hold double core
-    const cometGroup = new THREE.Group();
-
-    // 1. Emissive deep outer core (warm peach glow envelope)
-    const deepOuterGeom = new THREE.SphereGeometry(7.0, 16, 16);
-    const deepOuterMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(2.5, 1.5, 0.8), // Warm peach outer glow (HDR boost)
-      transparent: true,
-      opacity: 0.35,
-      blending: THREE.AdditiveBlending
-    });
-    const deepOuterCore = new THREE.Mesh(deepOuterGeom, deepOuterMat);
-    cometGroup.add(deepOuterCore);
-
-    // 2. Emissive outer core (warm golden glow)
-    const outerGeom = new THREE.SphereGeometry(4.5, 16, 16);
-    const outerMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(3.0, 2.2, 1.2), // Warm golden glow (HDR boost)
-      transparent: true,
-      opacity: 0.85,
-      blending: THREE.AdditiveBlending
-    });
-    const outerCore = new THREE.Mesh(outerGeom, outerMat);
-    cometGroup.add(outerCore);
-
-    // 3. Super-hot inner core (bright white)
-    const innerGeom = new THREE.SphereGeometry(2.5, 12, 12);
-    const innerMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(4.0, 4.0, 4.0), // White (HDR boost)
-    });
-    const innerCore = new THREE.Mesh(innerGeom, innerMat);
-    cometGroup.add(innerCore);
-
-    refs.scene.add(cometGroup);
-    cometGroup.frustumCulled = false;
-    cometMeshRef.current = cometGroup;
-
-    // Comet light casting warm golden halos
-    const light = new THREE.PointLight(0xD4A574, 120, 450, 1.2);
-    refs.scene.add(light);
-    cometLightRef.current = light;
-
-    // Double trail particle geometry
-    const pGeom = new THREE.BufferGeometry();
-    const pPositions = new Float32Array(particleCount * 2 * 3);
-    const pColors = new Float32Array(particleCount * 2 * 3);
-    const pSizes = new Float32Array(particleCount * 2);
-
-    pGeom.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
-    pGeom.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
-    pGeom.setAttribute('size', new THREE.BufferAttribute(pSizes, 1));
-
-    // Custom shader material for soft glowing flares
-    const pMat = new THREE.ShaderMaterial({
-      uniforms: {
-        time: { value: 0 }
-      },
-      vertexShader: `
-        attribute float size;
-        attribute vec3 color;
-        varying vec3 vColor;
-        varying float vDepth;
-        
-        void main() {
-          vColor = color;
-          vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-          gl_PointSize = size * (380.0 / -mvPosition.z);
-          // Limit maximum point size to prevent giant close-up circles
-          gl_PointSize = min(gl_PointSize, 32.0);
-          vDepth = -mvPosition.z;
-          gl_Position = projectionMatrix * mvPosition;
-        }
-      `,
-      fragmentShader: `
-        varying vec3 vColor;
-        varying float vDepth;
-        
-        void main() {
-          float dist = length(gl_PointCoord - vec2(0.5));
-          if (dist > 0.5) discard;
-          
-          float glow = 1.0 - smoothstep(0.0, 0.5, dist);
-          glow = pow(glow, 2.0) * 1.5;
-          
-          // Smoothly fade out particles that are too close to the camera (between 25 and 100 units)
-          float alphaFactor = smoothstep(25.0, 100.0, vDepth);
-          
-          // Boost color brightness to exceed bloom threshold (HDR effect)
-          gl_FragColor = vec4(vColor * 2.0, glow * alphaFactor);
-        }
-      `,
-      transparent: true,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-
-    const particles = new THREE.Points(pGeom, pMat);
-    // Disable frustum culling — particle positions are updated via buffer each frame
-    // but Three.js never recomputes the bounding sphere from all-zero initial positions,
-    // causing the entire Points object to vanish when camera parallax shifts the frustum.
-    particles.frustumCulled = false;
-    refs.scene.add(particles);
-    cometParticlesRef.current = particles;
-  };
-
-  const animate = () => {
-    const refs = threeRefs.current;
-    refs.animationId = requestAnimationFrame(animate);
-    
-    const now = Date.now();
-    const delta = (now - prevTime.current) * 0.001;
-    prevTime.current = now;
-
-    // Single Zustand read per frame (batched)
-    const store = useScrollStore.getState();
-
-    const storeVelocity = store.scrollVelocity;
-    smoothVelocity.current += (storeVelocity - smoothVelocity.current) * 0.1;
-
-    // Time accelerates significantly based on scroll velocity for WebGL reaction
-    customTime.current += delta * (1.0 + Math.abs(smoothVelocity.current) * 0.15);
-    const time = customTime.current;
-
-    // Update stars rotation
-    refs.stars.forEach((starField) => {
-      if (starField.material && 'uniforms' in starField.material) {
-        (starField.material as THREE.ShaderMaterial).uniforms.time.value = time;
-      }
-    });
-
-    // Update nebula waving
-    if (refs.nebula && refs.nebula.material && 'uniforms' in refs.nebula.material) {
-      (refs.nebula.material as THREE.ShaderMaterial).uniforms.time.value = time * 0.4;
-    }
-
-    // Camera Easing & Mouse Parallax
-    if (refs.camera && refs.targetCameraZ !== undefined) {
-      const smoothingFactor = 0.04;
-      
-      const mouseX = store.mouseX;
-      const mouseY = store.mouseY;
-      
-      // Calculate smooth translation
-      smoothCameraPos.current.x += (refs.targetCameraX - smoothCameraPos.current.x) * smoothingFactor;
-      smoothCameraPos.current.y += (refs.targetCameraY - smoothCameraPos.current.y) * smoothingFactor;
-      smoothCameraPos.current.z += (refs.targetCameraZ - smoothCameraPos.current.z) * smoothingFactor;
-      
-      // Subtle float + Mouse Parallax
-      const floatX = Math.sin(time * 0.08) * 1.5 + mouseX * 15;
-      const floatY = Math.cos(time * 0.12) * 1.0 + mouseY * 10;
-      
-      refs.camera.position.x = smoothCameraPos.current.x + floatX;
-      refs.camera.position.y = smoothCameraPos.current.y + floatY;
-      refs.camera.position.z = smoothCameraPos.current.z;
-      
-      // Camera faces the horizon center
-      refs.camera.lookAt(0, 15, -600);
-    }
-
-    // Parallax mountains
-    refs.mountains.forEach((mountain, i) => {
-      const idx = mountain.userData.index;
-      const factor = 1.0 + idx * 0.4;
-      mountain.position.x = Math.sin(time * 0.08) * 1.2 * factor;
-      mountain.position.y = Math.cos(time * 0.12) * 0.6 * factor;
-    });
-
-    // Update Comet Flight along the scroll progress path
-    if (cometMeshRef.current && cometLightRef.current && cometParticlesRef.current) {
-      const currentScroll = store.scrollProgress;
-      
-      // Smoothly ease the scroll progress for inertia (makes it glide beautifully)
-      smoothScrollProgress.current += (currentScroll - smoothScrollProgress.current) * 0.05;
-
-      const u_start = 0.15;
-      const u_end = 0.85;
-      const u_head = u_start + smoothScrollProgress.current * (u_end - u_start);
-      
-      const velocityStretch = Math.min(0.12, Math.abs(smoothVelocity.current) * 0.005);
-      const tailLength = 0.18 + velocityStretch; // 18% of curve length + dynamic stretch
-
-      // Helper function to fetch precomputed position & tangent along the curve
-      const getPrecomputedData = (uVal: number, outPos: THREE.Vector3, outTangent: THREE.Vector3) => {
-        const uClamped = Math.max(0, Math.min(1, uVal));
-        const indexFloat = uClamped * cometCurveData.sampleCount;
-        const index0 = Math.floor(indexFloat);
-        const index1 = Math.min(cometCurveData.sampleCount, index0 + 1);
-        const tVal = indexFloat - index0;
-        
-        outPos.lerpVectors(cometCurveData.points[index0], cometCurveData.points[index1], tVal);
-        outTangent.lerpVectors(cometCurveData.tangents[index0], cometCurveData.tangents[index1], tVal).normalize();
-      };
-
-      const m = mathRefs.current;
-
-      // Get head position and tangent from precomputed data (O(1) lookup!)
-      getPrecomputedData(u_head, m.headPos, m.headTangent);
-
-      // Compute coordinate frame perpendicular to tangent at the head to apply wave flutter
-      m.up.set(0, 1, 0);
-      if (Math.abs(m.headTangent.y) > 0.99) {
-        m.up.set(1, 0, 0);
-      }
-      m.headNormal.crossVectors(m.headTangent, m.up);
-      if (m.headNormal.lengthSq() < 0.0001) {
-        m.headNormal.set(1, 0, 0);
-      } else {
-        m.headNormal.normalize();
-      }
-      m.headBinormal.crossVectors(m.headTangent, m.headNormal).normalize();
-
-      // Head wave flutter
-      const headWaveX = Math.cos(time * 6.0) * 1.5;
-      const headWaveY = Math.sin(time * 5.0) * 2.0;
-      
-      m.headPos.addScaledVector(m.headNormal, headWaveX);
-      m.headPos.addScaledVector(m.headBinormal, headWaveY);
-
-      // Calculate distance to camera to prevent close-up camera clipping / screen-blocking
-      // Uses the base scroll-driven camera position (without mouse parallax) so that
-      // moving the cursor doesn't abruptly trigger the proximity fade
-      let headScale = 1.0;
-      if (refs.camera) {
-        const scp = smoothCameraPos.current;
-        const dx = m.headPos.x - scp.x;
-        const dy = m.headPos.y - scp.y;
-        const dz = m.headPos.z - scp.z;
-        const distToCamera = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (distToCamera < 130) {
-          headScale = Math.max(0.0, (distToCamera - 25) / 105);
-        }
-      }
-      cometMeshRef.current.scale.setScalar(headScale);
-      cometMeshRef.current.position.copy(m.headPos);
-      cometLightRef.current.position.copy(m.headPos);
-      
-      // Pulsating light intensity matching the bloom effect and scaled down near the camera
-      cometLightRef.current.intensity = (120 + Math.sin(time * 6.0) * 40) * (1.0 - smoothScrollProgress.current * 0.4) * headScale;
-
-      // Populate positions, colors, and sizes for the double-branched tail
-      const particlesGeo = cometParticlesRef.current.geometry;
-      const positions = particlesGeo.attributes.position.array as Float32Array;
-      const colors = particlesGeo.attributes.color.array as Float32Array;
-      const sizes = particlesGeo.attributes.size.array as Float32Array;
-
-      // Split branch direction (curves away on normal/binormal diagonal plane)
-      m.splitDir.copy(m.headNormal).multiplyScalar(0.4).addScaledVector(m.headBinormal, -0.9).normalize();
-      const t_split = 0.08; // Point along the tail where the split starts to diverge
-
-      for (let i = 0; i < particleCount; i++) {
-        const t = i / (particleCount - 1);
-        
-        // Sample parameter u goes from u_head (at t = 0) back to u_head - tailLength (at t = 1)
-        const u = u_head - t * tailLength;
-        
-        // Get precomputed position and tangent along the curve
-        getPrecomputedData(u, m.pos, m.tangent);
-        
-        // Compute local frame perpendicular to the curve tangent at this point
-        m.up.set(0, 1, 0);
-        if (Math.abs(m.tangent.y) > 0.99) {
-          m.up.set(1, 0, 0);
-        }
-        m.normal.crossVectors(m.tangent, m.up);
-        if (m.normal.lengthSq() < 0.0001) {
-          m.normal.set(1, 0, 0);
-        } else {
-          m.normal.normalize();
-        }
-        m.binormal.crossVectors(m.tangent, m.normal).normalize();
-
-        // Wave flutter propagating down the tail
-        const waveX = Math.cos(time * 6.0 - t * 8.0) * 1.5 * (1.0 - t);
-        const waveY = Math.sin(time * 5.0 - t * 10.0) * 2.0 * (1.0 - t);
-        
-        m.waveOffset.copy(m.normal).multiplyScalar(waveX).addScaledVector(m.binormal, waveY);
-
-        // Max radius of the tail tube (expands on fast scroll)
-        const maxRadius = 10.0 + velocityStretch * 30.0;
-
-        // ─── Branch 1: Main Cyan/Blue Tail (Structured twisting filaments) ───
-        const filamentId1 = i % 5;
-        const angle1 = (filamentId1 / 5) * Math.PI * 2 + t * 4.0 + time * 1.5;
-        const r1 = maxRadius * Math.pow(1.0 - t, 0.6) * (0.85 + 0.15 * Math.sin(t * 8.0 - time * 6.0));
-        
-        m.offset1.copy(m.normal).multiplyScalar(Math.cos(angle1) * r1).addScaledVector(m.binormal, Math.sin(angle1) * r1);
-        // Random micro-dispersion for organic feel
-        m.offset1.x += (Math.random() - 0.5) * 2.0 * (1.0 - t);
-        m.offset1.y += (Math.random() - 0.5) * 2.0 * (1.0 - t);
-        m.offset1.z += (Math.random() - 0.5) * 2.0 * (1.0 - t);
-
-        const idx1 = i * 2;
-        positions[idx1 * 3] = m.pos.x + m.offset1.x + m.waveOffset.x;
-        positions[idx1 * 3 + 1] = m.pos.y + m.offset1.y + m.waveOffset.y;
-        positions[idx1 * 3 + 2] = m.pos.z + m.offset1.z + m.waveOffset.z;
-
-        // Color transition: warm cream -> golden sand -> warm clay (using pre-allocated Color)
-        const cc = cometColors.current;
-        if (t < 0.15) {
-          cc.c1.lerpColors(cc.c1Start, cc.c1Mid, t / 0.15);
-        } else {
-          cc.c1.lerpColors(cc.c1Mid, cc.c1End, (t - 0.15) / 0.85);
-        }
-        colors[idx1 * 3] = cc.c1.r;
-        colors[idx1 * 3 + 1] = cc.c1.g;
-        colors[idx1 * 3 + 2] = cc.c1.b;
-
-        // Enhanced sizes for a bold, non-sparkly look, swelling on scroll
-        sizes[idx1] = 26.0 * Math.pow(1.0 - t, 0.5) * (0.8 + 0.2 * Math.random()) * (1.0 + velocityStretch * 3.0);
-
-        // ─── Branch 2: Hot Pink/Magenta Split Tail (Curves away) ───
-        const separation = t > t_split ? (55.0 + velocityStretch * 120.0) * Math.pow(t - t_split, 1.3) : 0;
-        const filamentId2 = (i + 2) % 4;
-        const angle2 = (filamentId2 / 4) * Math.PI * 2 - t * 3.0 - time * 1.2;
-        const r2 = maxRadius * 0.75 * Math.pow(1.0 - t, 0.7) * (0.8 + 0.2 * Math.sin(t * 10.0 - time * 5.0));
-
-        m.offset2.copy(m.splitDir).multiplyScalar(separation);
-        m.offset2.addScaledVector(m.normal, Math.cos(angle2) * r2).addScaledVector(m.binormal, Math.sin(angle2) * r2);
-        // Random micro-dispersion
-        m.offset2.x += (Math.random() - 0.5) * 1.5 * (1.0 - t);
-        m.offset2.y += (Math.random() - 0.5) * 1.5 * (1.0 - t);
-        m.offset2.z += (Math.random() - 0.5) * 1.5 * (1.0 - t);
-
-        const idx2 = i * 2 + 1;
-        positions[idx2 * 3] = m.pos.x + m.offset2.x + m.waveOffset.x;
-        positions[idx2 * 3 + 1] = m.pos.y + m.offset2.y + m.waveOffset.y;
-        positions[idx2 * 3 + 2] = m.pos.z + m.offset2.z + m.waveOffset.z;
-
-        // Color transition: warm cream -> dusty rose -> muted mauve (using pre-allocated Color)
-        if (t < 0.15) {
-          cc.c2.lerpColors(cc.c2Start, cc.c2Mid, t / 0.15);
-        } else {
-          cc.c2.lerpColors(cc.c2Mid, cc.c2End, (t - 0.15) / 0.85);
-        }
-        colors[idx2 * 3] = cc.c2.r;
-        colors[idx2 * 3 + 1] = cc.c2.g;
-        colors[idx2 * 3 + 2] = cc.c2.b;
-
-        sizes[idx2] = 20.0 * Math.pow(1.0 - t, 0.6) * (0.8 + 0.2 * Math.random()) * (1.0 + velocityStretch * 3.0);
-      }
-
-      particlesGeo.attributes.position.needsUpdate = true;
-      particlesGeo.attributes.color.needsUpdate = true;
-      particlesGeo.attributes.size.needsUpdate = true;
-    }
-
-    if (refs.composer) {
-      refs.composer.render();
-    }
-  };
+  }, [isLoaded, cometCurveData, mathRefs]);
 
   // Scroll handler linked to Zustand state
   useEffect(() => {
     if (!isReady) return;
 
+    const timers = new Map<HTMLElement, number>();
+    const progressBar = scrollProgressRef.current?.querySelector<HTMLElement>('.progress-bar-fill');
     const handleScroll = () => {
       const scrollY = window.scrollY;
       const windowHeight = window.innerHeight;
       const documentHeight = document.documentElement.scrollHeight;
       const maxScroll = documentHeight - windowHeight || 1;
       const progress = Math.min(scrollY / maxScroll, 1);
-      
+
       // Update via ref + direct DOM (avoids React re-render on every scroll tick)
       scrollProgressValue.current = progress;
-      const progressBar = scrollProgressRef.current?.querySelector('.progress-bar-fill') as HTMLElement;
       if (progressBar) progressBar.style.width = `${progress * 100}%`;
-      
+
       // Calculate sections
       const totalProgress = progress * totalSections;
       const currentSec = Math.min(Math.floor(totalProgress), totalSections - 1);
-      
+
       if (currentSec !== prevSection.current) {
         prevSection.current = currentSec;
         if (hudLabelRef.current && sectionLabelRef.current) {
@@ -821,21 +815,21 @@ export const HorizonHero = () => {
           const scrambleText = (el: HTMLElement, targetText: string) => {
             const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_/.';
             let iteration = 0;
-            clearInterval((el as any).scrambleInterval);
-            (el as any).scrambleInterval = setInterval(() => {
+            window.clearInterval(timers.get(el));
+            timers.set(el, window.setInterval(() => {
               el.innerText = targetText.split('').map((char, index) => {
                 if (index < iteration || char === ' ') return char;
                 return chars[Math.floor(Math.random() * chars.length)];
               }).join('');
-              if (iteration >= targetText.length) clearInterval((el as any).scrambleInterval);
+              if (iteration >= targetText.length) window.clearInterval(timers.get(el));
               iteration += 1 / 3;
-            }, 30);
+            }, 30));
           };
           scrambleText(hudLabelRef.current, labels[currentSec] || 'SYS.HORIZON');
           scrambleText(sectionLabelRef.current, `SECTION // ${String(currentSec).padStart(2, '0')} / ${String(totalSections).padStart(2, '0')}`);
         }
       }
-      
+
       currentSectionValue.current = currentSec;
 
       const refs = threeRefs.current;
@@ -859,7 +853,7 @@ export const HorizonHero = () => {
       refs.mountains.forEach((mountain, i) => {
         const speed = 1.0 + i * 0.7;
         const targetZ = mountain.userData.baseZ + scrollY * speed * 0.4;
-        
+
         if (progress > 0.65) {
           // Fade away below the horizon line on deeper sections
           mountain.position.z = 10000;
@@ -876,7 +870,10 @@ export const HorizonHero = () => {
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
 
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      timers.forEach(timer => window.clearInterval(timer));
+    };
   }, [isReady, totalSections]);
 
   // Entrance timelines
@@ -966,7 +963,7 @@ export const HorizonHero = () => {
             {PERSONAL.name.split(' ')[0]}<br />
             <span className="text-accent font-serif normal-case tracking-[-.055em] font-normal italic">{PERSONAL.name.split(' ')[1]}</span>
           </h1>
-          
+
           <div
             ref={subtitleRef}
             className="mt-9 text-base md:text-lg font-semibold tracking-normal text-accent max-w-xl flex flex-col gap-2"
@@ -991,8 +988,8 @@ export const HorizonHero = () => {
       >
         <span className="tracking-widest uppercase">SCROLL TO EXPLORE</span>
         <div className="flex-1 mx-8 h-[1px] bg-white/10 relative overflow-hidden hidden sm:block">
-          <div 
-            className="progress-bar-fill absolute left-0 top-0 bottom-0 bg-accent transition-all duration-75" 
+          <div
+            className="progress-bar-fill absolute left-0 top-0 bottom-0 bg-accent transition-all duration-75"
             style={{ width: '0%' }}
           />
         </div>

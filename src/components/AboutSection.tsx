@@ -1,11 +1,9 @@
 'use client';
 
 import SectionLabel from './SectionLabel';
-import { useScrollStore } from '@/store/useScrollStore';
 import { PERSONAL } from '@/lib/constants';
 
 export default function AboutSection() {
-  const setCursorVariant = useScrollStore((s) => s.setCursorVariant);
 
   const skills = {
     frontend: ['React', 'Next.js', 'Vite', 'TypeScript', 'Tailwind CSS', 'HTML5/CSS3', 'Flutter'],

@@ -1,13 +1,41 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import SectionLabel from './SectionLabel';
 import { useScrollStore } from '@/store/useScrollStore';
 import { PERSONAL, SOCIALS } from '@/lib/constants';
 import Magnetic from './Magnetic';
 
+const profiles = [
+  { href: SOCIALS.linkedin, label: 'Connect on LinkedIn', color: '#00E5FF' },
+  { href: SOCIALS.github, label: 'Visit GitHub', color: '#A855F7' },
+].filter(profile => profile.href);
+
 export default function ContactSection() {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const emailRef = useRef<HTMLAnchorElement>(null);
+  const [copyStatus, setCopyStatus] = useState('');
+
+  useEffect(() => {
+    if (!copyStatus) return;
+    const timer = window.setTimeout(() => setCopyStatus(''), 3000);
+    return () => window.clearTimeout(timer);
+  }, [copyStatus]);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(SOCIALS.email);
+      setCopyStatus('Copied!');
+    } catch {
+      if (!emailRef.current) return;
+      const range = document.createRange();
+      range.selectNodeContents(emailRef.current);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      setCopyStatus('Copy the selected address manually.');
+    }
+  };
+
   const setCursor = useScrollStore((s) => s.setCursor);
 
   const handleScrollToTop = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -37,7 +65,7 @@ export default function ContactSection() {
               Let&apos;s <span className="italic text-accent">talk.</span>
             </h2>
             <p className="text-textMuted text-lg md:text-xl max-w-lg leading-relaxed mt-4 reveal-on-scroll">
-              For internships, collaborations or questions about my projects, email me or find me on LinkedIn.
+              Email me about internships, collaborations or questions about my projects.
             </p>
           </div>
 
@@ -49,6 +77,7 @@ export default function ContactSection() {
               </span>
               <Magnetic range={50} actionStrength={0.2}>
                 <a
+                  ref={emailRef}
                   href={`mailto:${SOCIALS.email}`}
                   className="text-[min(7vw,2.25rem)] tracking-tight font-semibold text-white hover:text-accent transition-colors duration-300 cursor-pointer"
                   onMouseEnter={() => setCursor('action', 'EMAIL', '#10B981')}
@@ -57,45 +86,42 @@ export default function ContactSection() {
                   {SOCIALS.email}
                 </a>
               </Magnetic>
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-8 sm:gap-16 mt-4">
-              <div className="flex flex-col gap-2">
-                <span className="text-base text-textMuted">
-                  LinkedIn
-                </span>
-                <Magnetic range={35} actionStrength={0.25}>
-                  <a
-                    href={SOCIALS.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-base text-text hover:text-accent transition-colors duration-300 cursor-pointer"
-                    onMouseEnter={() => setCursor('action', 'VISIT', '#00E5FF')}
-                    onMouseLeave={() => setCursor('default', '')}
-                  >
-                    linkedin.com/in/harsh-makwana-389137291
-                  </a>
-                </Magnetic>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <span className="text-base text-textMuted">
-                  GitHub
-                </span>
-                <Magnetic range={35} actionStrength={0.25}>
-                  <a
-                    href={SOCIALS.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-base text-text hover:text-accent transition-colors duration-300 cursor-pointer"
-                    onMouseEnter={() => setCursor('action', 'CODE', '#A855F7')}
-                    onMouseLeave={() => setCursor('default', '')}
-                  >
-                    github.com/harshhhuu
-                  </a>
-                </Magnetic>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-3">
+                <button
+                  type="button"
+                  onClick={copyEmail}
+                  onMouseEnter={() => setCursor('hover', '')}
+                  onMouseLeave={() => setCursor('default', '')}
+                  className="inline-flex items-center gap-2 rounded-full border border-accent/40 px-4 py-2 text-sm font-medium hover:bg-accent hover:text-background transition-colors duration-300"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4 fill-none stroke-current" strokeWidth="1.7">
+                    <rect x="9" y="9" width="12" height="12" rx="2" />
+                    <path d="M15 6V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1" />
+                  </svg>
+                  Copy email
+                </button>
+                <span role="status" className="text-sm text-accent">{copyStatus}</span>
               </div>
             </div>
+
+            {profiles.length > 0 && (
+              <div className="flex flex-wrap gap-x-10 gap-y-4">
+                {profiles.map(({ href, label, color }) => (
+                  <Magnetic key={href} range={35} actionStrength={0.25}>
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-base text-textMuted hover:text-accent transition-colors duration-300 cursor-pointer"
+                      onMouseEnter={() => setCursor('action', 'VISIT', color)}
+                      onMouseLeave={() => setCursor('default', '')}
+                    >
+                      {label} <span aria-hidden="true">↗</span>
+                    </a>
+                  </Magnetic>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Empty Space for the 3D Object at the bottom */}

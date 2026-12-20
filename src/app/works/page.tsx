@@ -31,7 +31,6 @@ export default function WorksPage() {
         {/* Auralis WebGL ambient background — golden glow */}
         <div className="absolute inset-0 z-0 opacity-50 pointer-events-none">
           <Auralis
-            colors={['#D4A574', '#E8C9A0', '#B8896A']}
             speed={0.2}
             grain={0.25}
             height="100%"

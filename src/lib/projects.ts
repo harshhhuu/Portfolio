@@ -129,6 +129,40 @@ const studies: Omit<Project, 'index' | 'slug' | 'film' | 'preview' | 'image'>[] 
     detail: 'The text agent can search for recent context before writing. For video, the processor samples three frames by default, so it can miss events between them. Every path writes a pending draft to a JSON queue. A background worker checks for approved posts and sends them through a Discord webhook.',
     captions: ['A sample GhostDesk brief and its pending draft.', 'The expanded review view with sample copy.'],
   },
+  {
+    id: 'aarogya-saathi', title: 'Aarogya Saathi', client: 'Android app', year: '2024–2026', color: '#9DE9C7',
+    github: github + 'Aarogya-Saathi',
+    description: 'An Android app for finding a doctor, booking a visit and keeping track of upcoming appointments.',
+    question: 'When is my next appointment?',
+    story: 'A patient looking for a cardiologist can filter the directory by specialty, choose a doctor and pick a date and time. After booking, they can check the visit from the home screen without searching for the doctor again.',
+    stack: ['Flutter', 'Dart', 'Firebase Authentication', 'Cloud Firestore'],
+    input: ['Doctor directory', 'Search by name, specialty or hospital'],
+    core: ['Appointment manager', 'Matches the visit to the signed-in user'],
+    branches: [
+      ['Booking', 'Check for a matching visit'],
+      ['Cloud Firestore', 'Save the doctor, date and time'],
+      ['Upcoming visits', 'Show the next appointment first'],
+    ],
+    detail: 'Before saving a booking, the app checks whether the same user already has a visit with that doctor at that date and time. When the patient opens their appointments, the app filters out past visits and sorts the rest by time. This check catches repeat entries for one patient. It does not verify availability with a hospital.',
+    captions: ['The specialist directory and appointment calendar.', 'Booking confirmation and the upcoming visit on the home screen.'],
+  },
+  {
+    id: 'activelife', title: 'ActiveLife', client: 'Android app', year: '2025', color: '#C4EF89',
+    github: 'https://github.com/Siddy2611/ActiveLife',
+    description: 'An Android fitness app with illustrated exercises, a step counter and a daily water log.',
+    question: 'How much did I move today?',
+    story: 'Start with a muscle group and open an exercise to see how to perform it. Between workouts, the phone counts steps toward a daily goal. After a walk, log a glass of water and see how today compares with the rest of the week.',
+    stack: ['Flutter', 'Dart', 'sensors_plus', 'Firebase Authentication', 'Cloud Firestore'],
+    input: ['Android phone', 'Motion readings and water entries'],
+    core: ['Flutter dashboard', 'Tracks progress toward daily goals'],
+    branches: [
+      ['Pedometer', 'Count steps by hour'],
+      ['Hydration', 'Record drinks in millilitres'],
+      ['Cloud Firestore', 'Store goals and activity by user'],
+    ],
+    detail: 'The pedometer listens to the phone’s accelerometer. When movement crosses a threshold, the app counts a step only if more than 350 milliseconds have passed since the last one. It groups steps by hour and keeps a separate seven-day history for water intake.',
+    captions: ['The exercise library and instructions for lateral raises.', 'The pedometer and a weekly view of water intake.'],
+  },
 ];
 
 export const PROJECTS: Project[] = studies.map((study, i) => ({
@@ -140,6 +174,8 @@ export const PROJECTS: Project[] = studies.map((study, i) => ({
   preview: '/films/' + study.id + '-preview.mp4',
 }));
 
-export const FEATURED_PROJECTS = PROJECTS;
+export const FEATURED_PROJECTS = PROJECTS.filter(({ id }) =>
+  ['ghostdesk', 'incisorai', 'hawkeye'].includes(id)
+);
 export const getProjectBySlug = (slug: string) => PROJECTS.find(p => p.slug === slug);
 export const getOtherProjects = (slug: string) => PROJECTS.filter(p => p.slug !== slug);

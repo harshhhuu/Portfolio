@@ -9,6 +9,7 @@ import type { Project } from '@/lib/projects';
 
 interface WorksProjectCardProps {
   project: Project;
+  loopCopy: boolean;
 }
 
 const PROJECT_NEGATIVE_COLORS: Record<string, string> = {
@@ -17,7 +18,7 @@ const PROJECT_NEGATIVE_COLORS: Record<string, string> = {
   'aura-ai': '#FF6D00',      // Vivid Amber -> inverts to deep crystal cyan negative
 };
 
-export default function WorksProjectCard({ project }: WorksProjectCardProps) {
+export default function WorksProjectCard({ project, loopCopy }: WorksProjectCardProps) {
   const cardRef = useRef<HTMLAnchorElement>(null);
   const imageRef = useRef<HTMLDivElement>(null);
   const setCursor = useScrollStore((s) => s.setCursor);
@@ -48,6 +49,7 @@ export default function WorksProjectCard({ project }: WorksProjectCardProps) {
   return (
     <Link
       ref={cardRef}
+      data-loop-copy={loopCopy || undefined}
       href={`/works/${project.slug}`}
       className="works-card group block relative w-full overflow-hidden rounded-md bg-card shadow-2xl"
       style={{ aspectRatio: '16 / 9' }}

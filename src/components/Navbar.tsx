@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useScrollStore } from '@/store/useScrollStore';
-import { NAV_ITEMS, PERSONAL, SOCIALS } from '@/lib/constants';
+import { NAV_ITEMS, PERSONAL } from '@/lib/constants';
 import Magnetic from './Magnetic';
 
 export default function Navbar() {
@@ -13,14 +13,15 @@ export default function Navbar() {
 
   const handleScrollClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     // Only handle scroll anchors when on the home page
-    if (pathname !== '/') {
+    if (pathname !== '/' || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
       // Navigate to home page with hash
       return; // Let the Link handle it
     }
     e.preventDefault();
     const target = document.querySelector(href);
     if (target) {
-      target.scrollIntoView({ behavior: 'smooth' });
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth' });
     }
   };
 
@@ -113,14 +114,15 @@ export default function Navbar() {
         {/* CTA Contact link */}
         <div className="hidden md:flex items-center">
           <Magnetic range={50} actionStrength={0.25}>
-            <a
-              href={`mailto:${SOCIALS.email}`}
+            <Link
+              href="/#contact"
+              onClick={(e) => handleScrollClick(e, '#contact')}
               className="font-sans text-sm font-medium border border-accent/40 px-4 py-2 rounded-full hover:bg-accent hover:text-white hover:border-accent transition-all duration-300 cursor-pointer"
               onMouseEnter={() => useScrollStore.getState().setCursor('action', 'HELLO', '#00E5FF')}
               onMouseLeave={() => useScrollStore.getState().setCursor('default', '')}
             >
               Get In Touch
-            </a>
+            </Link>
           </Magnetic>
         </div>
       </div>

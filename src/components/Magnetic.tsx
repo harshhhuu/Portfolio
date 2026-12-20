@@ -79,6 +79,7 @@ export default function Magnetic({ children, range = 50, actionStrength = 0.35 }
       window.removeEventListener('mousemove', handleMouseMove);
       el.removeEventListener('mouseleave', handleMouseLeave);
       if (rafId !== null) cancelAnimationFrame(rafId);
+      gsap.killTweensOf(el);
     };
   }, [range, actionStrength]);
 
