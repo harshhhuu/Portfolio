@@ -1,0 +1,54 @@
+.glass {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #0e0e12;
+  opacity: 0;
+}
+
+[data-centered] > .glass {
+  opacity: 1;
+}
+
+.glass canvas {
+  width: 100%;
+  height: 100%;
+  opacity: .92;
+  filter: blur(7vmin) saturate(1.85) brightness(1.12);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-centered] > .glass {
+    transition: opacity 420ms ease-out 80ms;
+  }
+
+  .glass canvas {
+    animation: drift 12s ease-in-out infinite;
+  }
+}
+
+@keyframes drift {
+  0%, 100% { transform: scale(1.05) translate(-1%, 0) skewY(-1deg); }
+  25% { transform: scale(1.07) translate(0, -2%) skewX(1deg); }
+  50% { transform: scale(1.05) translate(1%, 0) skewY(1deg); }
+  75% { transform: scale(1.07) translate(0, 2%) skewX(-1deg); }
+}
+
+/* Let the reflected light fall off from the film toward the viewport edges. */
+.glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  --gap: max(0px, 50% - 88.889dvh);
+  --axis: to right;
+  background: linear-gradient(var(--axis),
+    #090910c9, #09091069 calc(var(--gap) * .65), transparent var(--gap),
+    transparent calc(100% - var(--gap)), #09091069 calc(100% - var(--gap) * .65), #090910c9);
+}
+
+@media (max-aspect-ratio: 16/9) {
+  .glass::after {
+    --gap: max(0px, 50% - 28.125vw);
+    --axis: to bottom;
+  }
+}

@@ -26,6 +26,7 @@ export interface Project {
 
 const github = 'https://github.com/harshhhuu/';
 const filmBase = 'https://pub-f556ae3774ce400b8d1efc28def0f97b.r2.dev/films/';
+export const INTRO_FILM = filmBase + 'On-Paper.mp4';
 
 const studies: Omit<Project, 'index' | 'slug' | 'film' | 'preview' | 'image'>[] = [
   {

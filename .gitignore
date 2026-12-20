@@ -20,6 +20,7 @@
 # production
 /build
 /public/films/
+/public/reel/
 
 # misc
 .DS_Store
