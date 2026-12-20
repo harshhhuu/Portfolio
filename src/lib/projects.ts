@@ -25,6 +25,7 @@ export interface Project {
 }
 
 const github = 'https://github.com/harshhhuu/';
+const filmBase = 'https://pub-f556ae3774ce400b8d1efc28def0f97b.r2.dev/films/';
 
 const studies: Omit<Project, 'index' | 'slug' | 'film' | 'preview' | 'image'>[] = [
   {
@@ -170,8 +171,8 @@ export const PROJECTS: Project[] = studies.map((study, i) => ({
   slug: study.id,
   index: String(i + 1).padStart(2, '0'),
   image: '/images/' + study.id + (i < 3 ? '.jpg' : '-film.jpg'),
-  film: '/films/' + study.id + '.mp4',
-  preview: '/films/' + study.id + '-preview.mp4',
+  film: filmBase + study.id + '.mp4',
+  preview: filmBase + study.id + '-preview.mp4',
 }));
 
 export const FEATURED_PROJECTS = PROJECTS.filter(({ id }) =>
