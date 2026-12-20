@@ -27,7 +27,7 @@ export default function AboutSection() {
 
   const experience = [
     {
-      role: 'Full-Stack Developer (Projects & Freelance)',
+      role: 'Freelancer',
       period: 'Jan 2023 – Present',
       description: 'I design databases, build APIs and develop interfaces for web apps, retail software and AI assistants.',
     },
@@ -37,12 +37,12 @@ export default function AboutSection() {
     {
       school: 'NMIMS University, Mumbai',
       degree: 'Master of Computer Applications (MCA)',
-      period: '2024 – 2026',
+      period: '2025 – 2027',
     },
     {
       school: 'GLS University, Ahmedabad',
       degree: 'Bachelor of Computer Applications (BCA)',
-      period: '2021 – 2024',
+      period: '2022 – 2025',
     },
   ];
 
