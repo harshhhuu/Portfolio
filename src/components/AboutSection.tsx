@@ -6,9 +6,23 @@ import { PERSONAL } from '@/lib/constants';
 export default function AboutSection() {
 
   const skills = {
-    frontend: ['React', 'Next.js', 'Vite', 'TypeScript', 'Tailwind CSS', 'HTML5/CSS3', 'Flutter'],
-    backendAI: ['Python', 'Java', 'Spring Boot', 'Node.js', 'Fastify', 'LangChain', 'Gemini / OpenAI API'],
-    infraTools: ['Git / GitHub', 'Docker', 'PostgreSQL', 'MySQL', 'MongoDB', 'Supabase', 'Firebase', 'Blender / WebGL'],
+    webApps: ['React, Next.js & Vite', 'HTML, CSS & Tailwind', 'TypeScript & Flutter'],
+    aiServices: [
+      'Python, FastAPI & REST APIs',
+      'Node.js, Express & Fastify',
+      'Gemini, OpenAI & Hugging Face',
+      'LangChain, AI agents & prompt engineering',
+      'RAG, embeddings & vector databases',
+      'Java, Spring Boot & microservices',
+    ],
+    toolsPlatforms: [
+      'Git & GitHub',
+      'Firebase, MongoDB & Supabase',
+      'SQLite, PostgreSQL & MySQL',
+      'Docker',
+      'GSAP & Adobe Creative Suite',
+      'Blender & WebGL',
+    ],
   };
 
   const experience = [
@@ -33,8 +47,9 @@ export default function AboutSection() {
   ];
 
   const certifications = [
-    'Microsoft Certified: Azure AI Fundamentals (AI-900)',
-    'Full-Stack Web Development Specialization',
+    'AWS Academy Graduate - Cloud Architecting',
+    'Microsoft Applied Skills: Develop generative AI apps with Azure OpenAI and Semantic Kernel',
+    'Microsoft Applied Skills: Build a natural language processing solution with Azure AI Language',
   ];
 
   return (
@@ -58,6 +73,9 @@ export default function AboutSection() {
             <p className="text-textMuted text-lg md:text-xl leading-relaxed reveal-on-scroll">
               {PERSONAL.bio}
             </p>
+            <p className="text-textMuted text-lg md:text-xl leading-relaxed reveal-on-scroll">
+              I enjoy working through problems with a team and communicating clearly. I bring a thoughtful eye to details, step up to lead when needed and keep projects organized from the first conversation through delivery.
+            </p>
           </div>
 
           {/* Skills 3-Column Grid */}
@@ -66,13 +84,13 @@ export default function AboutSection() {
               Skills
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
-              {/* Frontend Column */}
+              {/* Web and apps column */}
               <div className="flex flex-col gap-4">
                 <span className="text-lg font-semibold text-accent">
-                  Frontend & Mobile
+                  Web & Apps
                 </span>
                 <ul className="flex flex-col gap-2 text-base text-textMuted">
-                  {skills.frontend.map((item) => (
+                  {skills.webApps.map((item) => (
                     <li key={item} className="flex items-center gap-2">
                       <span className="w-1 h-1 bg-accent rounded-full" />
                       {item}
@@ -81,13 +99,13 @@ export default function AboutSection() {
                 </ul>
               </div>
 
-              {/* Backend & AI Column */}
+              {/* AI and connected services column */}
               <div className="flex flex-col gap-4">
                 <span className="text-lg font-semibold text-accent">
-                  Backend & Intelligent Systems
+                  AI & Connected Services
                 </span>
                 <ul className="flex flex-col gap-2 text-base text-textMuted">
-                  {skills.backendAI.map((item) => (
+                  {skills.aiServices.map((item) => (
                     <li key={item} className="flex items-center gap-2">
                       <span className="w-1 h-1 bg-accent rounded-full" />
                       {item}
@@ -96,13 +114,13 @@ export default function AboutSection() {
                 </ul>
               </div>
 
-              {/* Tools & Infra Column */}
+              {/* Tools and platforms column */}
               <div className="flex flex-col gap-4">
                 <span className="text-lg font-semibold text-accent">
-                  Tools & Architecture
+                  Tools & Platforms
                 </span>
                 <ul className="flex flex-col gap-2 text-base text-textMuted">
-                  {skills.infraTools.map((item) => (
+                  {skills.toolsPlatforms.map((item) => (
                     <li key={item} className="flex items-center gap-2">
                       <span className="w-1 h-1 bg-accent rounded-full" />
                       {item}

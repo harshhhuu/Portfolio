@@ -81,7 +81,7 @@ const studies: Omit<Project, 'index' | 'slug' | 'film' | 'preview' | 'image'>[] 
   },
   {
     id: 'pos-saas', title: 'Inventa POS', client: 'Retail platform', year: '2024', color: '#A8C5DA',
-    github: 'https://github.com/Kiran-Shetty-afk/Inventa-POS',
+    github: 'https://github.com/harshhhuu/POS-Inventa-Point-of-Sale-for-Buisnesses',
     description: 'A point-of-sale system that connects the checkout counter to branch inventory and store reports.',
     question: 'Who gets the last item?',
     story: 'Two cashiers can put the same product in their carts while only one unit remains. When either cashier checks out, the server has to check stock at that specific branch before it can accept the order.',
@@ -149,7 +149,7 @@ const studies: Omit<Project, 'index' | 'slug' | 'film' | 'preview' | 'image'>[] 
   },
   {
     id: 'activelife', title: 'ActiveLife', client: 'Android app', year: '2025', color: '#C4EF89',
-    github: 'https://github.com/Siddy2611/ActiveLife',
+    github: 'https://github.com/harshhhuu/ActiveLife---Fitness-Tracker',
     description: 'An Android fitness app with illustrated exercises, a step counter and a daily water log.',
     question: 'How much did I move today?',
     story: 'Start with a muscle group and open an exercise to see how to perform it. Between workouts, the phone counts steps toward a daily goal. After a walk, log a glass of water and see how today compares with the rest of the week.',
