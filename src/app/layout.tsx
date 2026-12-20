@@ -2,12 +2,12 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Harsh Makwana | Full-Stack Developer & Creative Technologist',
-  description: 'Personal tech portfolio of Harsh Makwana, a Full-Stack Developer specializing in high-performance application architectures, interactive interfaces, and intelligent systems.',
+  title: 'Harsh Makwana | AI & Software Developer',
+  description: 'Personal tech portfolio of Harsh Makwana, an AI and software developer building intelligent systems, applications, and interactive interfaces.',
   keywords: [
     'Harsh Makwana',
-    'Full-Stack Developer',
-    'Creative Technologist',
+    'AI Developer',
+    'Software Developer',
     'Portfolio',
     'Next.js',
     'Three.js',

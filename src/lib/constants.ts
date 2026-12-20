@@ -103,7 +103,7 @@ export const SOCIALS = {
 export const PERSONAL = {
   name: 'Harsh Makwana',
   initials: 'HM',
-  title: 'Full-Stack Developer',
+  title: 'AI & Software Developer',
   location: 'Mumbai, India',
   tagline: 'I build tools for people who work with messy data, from mismatched invoices to incident logs.',
   bio: 'I work across the stack, from database design to the details of a screen. In GhostDesk that means deciding when an assistant should ask for approval. In HawkEye it means showing an analyst why a model flagged a connection.',
