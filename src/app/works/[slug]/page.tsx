@@ -1,5 +1,6 @@
 'use client';
 
+import '@/components/project/study.css';
 import { useEffect } from 'react';
 import { useParams, notFound } from 'next/navigation';
 import { useMousePosition } from '@/hooks/useMousePosition';
@@ -40,8 +41,10 @@ export default function ProjectDetailPage() {
       <Navbar />
 
       <main className="w-full min-h-screen bg-background">
-        <ProjectHero project={project} />
-        <ProjectContent content={project.content} />
+        <article className="study" style={{ '--ink': project.color } as React.CSSProperties}>
+          <ProjectHero project={project} />
+          <ProjectContent project={project} />
+        </article>
         <OtherProjects projects={otherProjects} />
       </main>
     </>

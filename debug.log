@@ -1,0 +1,11 @@
+[1220/120833.326:WARNING:net\dns\dns_config_service_win.cc:609] Failed to read DnsConfig.
+[1220/120833.884:WARNING:net\extras\sqlite\sqlite_persistent_store_backend_base.cc:181] Failed to post task from operator()@net\extras\sqlite\sqlite_persistent_shared_dictionary_store.cc:259 to client_task_runner_.
+[1220/120839.900:WARNING:net\dns\dns_config_service_win.cc:609] Failed to read DnsConfig.
+[1220/120959.171:WARNING:net\dns\dns_config_service_win.cc:609] Failed to read DnsConfig.
+[1220/121004.191:WARNING:net\dns\dns_config_service_win.cc:609] Failed to read DnsConfig.
+[1220/121014.204:WARNING:net\dns\dns_config_service_win.cc:609] Failed to read DnsConfig.
+[1220/121034.209:WARNING:net\dns\dns_config_service_win.cc:609] Failed to read DnsConfig.
+[1220/121231.653:WARNING:net\dns\dns_config_service_win.cc:609] Failed to read DnsConfig.
+[1220/121236.680:WARNING:net\dns\dns_config_service_win.cc:609] Failed to read DnsConfig.
+[1220/121246.698:WARNING:net\dns\dns_config_service_win.cc:609] Failed to read DnsConfig.
+[1220/121306.708:WARNING:net\dns\dns_config_service_win.cc:609] Failed to read DnsConfig.

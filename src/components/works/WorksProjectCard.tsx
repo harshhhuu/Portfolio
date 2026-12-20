@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import Link from 'next/link';
+import FilmPreview from '@/components/project/FilmPreview';
 import Image from 'next/image';
 import { useScrollStore } from '@/store/useScrollStore';
 import type { Project } from '@/lib/projects';
@@ -61,15 +62,19 @@ export default function WorksProjectCard({ project }: WorksProjectCardProps) {
           className="absolute inset-0 transition-transform duration-700 ease-out"
           onMouseLeave={handleMouseLeaveImage}
         >
-          <Image
-            src={project.image}
-            alt={project.title}
-            fill
-            className="object-cover"
-            sizes="(max-width: 768px) 100vw, 50vw"
-          />
+          {project.preview ? (
+            <FilmPreview src={project.preview} poster={project.image} />
+          ) : (
+            <Image
+              src={project.image}
+              alt={project.title}
+              fill
+              className="object-cover"
+              sizes="(max-width: 768px) 100vw, 50vw"
+            />
+          )}
           {/* Subtle vignette gradient at bottom so title pops effortlessly */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent transition-opacity duration-500 group-hover:opacity-75" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent transition-opacity duration-500 group-hover:opacity-75" />
         </div>
       </div>
 

@@ -26,7 +26,7 @@ export default function Navbar() {
 
   return (
     <header className="fixed top-4 left-0 right-0 md:top-6 z-40 flex justify-center px-4 md:px-6 pointer-events-none">
-      <div className="flex items-center justify-between px-6 py-4 rounded-full border border-white/5 bg-black/40 backdrop-blur-md w-full max-w-7xl pointer-events-auto">
+      <div className="flex items-center justify-between px-3 sm:px-6 py-3 rounded-full border border-white/5 bg-black/65 backdrop-blur-md w-full max-w-7xl pointer-events-auto">
         {/* Monogram / Logo */}
         <Magnetic range={40} actionStrength={0.25}>
           <Link
@@ -36,10 +36,10 @@ export default function Navbar() {
             onMouseEnter={() => useScrollStore.getState().setCursor('action', 'HOME', '#D4A574')}
             onMouseLeave={() => useScrollStore.getState().setCursor('default', '')}
           >
-            <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center font-display font-black text-sm text-white group-hover:scale-105 transition-transform duration-300">
+            <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center font-display font-black text-sm text-background group-hover:scale-105 transition-transform duration-300">
               {PERSONAL.initials}
             </div>
-            <span className="font-mono text-xs tracking-widest text-text hidden sm:inline-block group-hover:text-accent transition-colors duration-300">
+            <span className="font-sans text-sm font-semibold tracking-wide text-text hidden sm:inline-block group-hover:text-accent transition-colors duration-300">
               {PERSONAL.name.toUpperCase()}
             </span>
           </Link>
@@ -67,7 +67,7 @@ export default function Navbar() {
                   <Link
                     href={item.href}
                     onClick={() => useScrollStore.getState().setCursor('default', '')}
-                    className={`font-mono text-xs tracking-wider uppercase transition-all duration-300 relative py-1 cursor-pointer ${
+                    className={`font-sans font-medium text-base transition-all duration-300 relative py-1 cursor-pointer ${
                       isActive ? 'text-accent' : 'text-textMuted hover:text-text'
                     }`}
                     onMouseEnter={() =>
@@ -94,7 +94,7 @@ export default function Navbar() {
                 <Link
                   href={pathname === '/' ? item.href : `/${item.href}`}
                   onClick={(e) => handleScrollClick(e, item.href)}
-                  className={`font-mono text-xs tracking-wider uppercase transition-all duration-300 relative py-1 cursor-pointer ${
+                  className={`font-sans font-medium text-base transition-all duration-300 relative py-1 cursor-pointer ${
                     isActive ? 'text-accent' : 'text-textMuted hover:text-text'
                   }`}
                   onMouseEnter={() => setCursorVariant('hover')}
@@ -115,7 +115,7 @@ export default function Navbar() {
           <Magnetic range={50} actionStrength={0.25}>
             <a
               href={`mailto:${SOCIALS.email}`}
-              className="font-mono text-[10px] tracking-widest uppercase border border-accent/40 px-4 py-2 rounded-full hover:bg-accent hover:text-white hover:border-accent transition-all duration-300 cursor-pointer"
+              className="font-sans text-sm font-medium border border-accent/40 px-4 py-2 rounded-full hover:bg-accent hover:text-white hover:border-accent transition-all duration-300 cursor-pointer"
               onMouseEnter={() => useScrollStore.getState().setCursor('action', 'HELLO', '#00E5FF')}
               onMouseLeave={() => useScrollStore.getState().setCursor('default', '')}
             >

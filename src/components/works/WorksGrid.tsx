@@ -12,7 +12,12 @@ export default function WorksGrid() {
     if (!scrollerRef.current || !innerRef.current) return;
 
     const inner = innerRef.current;
-    const totalHeight = inner.scrollHeight / 2; // Half because content is duplicated
+    const scroller = scrollerRef.current;
+    const media = window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)');
+    if (media.matches) return;
+    const count = PROJECTS.length;
+    const cycle = () => (inner.children[count] as HTMLElement).offsetTop - (inner.children[0] as HTMLElement).offsetTop;
+    let totalHeight = cycle(); // Half because content is duplicated
 
     // ── Unified scroll position ──────────────────────────────────
     // This single value drives everything. Both auto-scroll and
@@ -25,7 +30,7 @@ export default function WorksGrid() {
     // ── Set the transform directly each frame ────────────────────
     const tick = () => {
       // Auto-scroll: constantly push the target forward
-      targetScrollY += autoSpeed;
+      if (!inner.matches(':hover, :focus-within')) targetScrollY += autoSpeed;
 
       // Lerp: smoothly ease current position toward target (Lenis-quality inertia)
       scrollY += (targetScrollY - scrollY) * lerpFactor;
@@ -64,12 +69,14 @@ export default function WorksGrid() {
       touchPrevY = touchY;
     };
 
-    const scroller = scrollerRef.current;
+    const observer = new ResizeObserver(() => { totalHeight = cycle(); });
+    observer.observe(inner);
     scroller.addEventListener('wheel', handleWheel, { passive: false });
     scroller.addEventListener('touchstart', handleTouchStart, { passive: true });
     scroller.addEventListener('touchmove', handleTouchMove, { passive: false });
 
     return () => {
+      observer.disconnect();
       cancelAnimationFrame(rafId);
       scroller.removeEventListener('wheel', handleWheel);
       scroller.removeEventListener('touchstart', handleTouchStart);
@@ -83,7 +90,7 @@ export default function WorksGrid() {
   return (
     <div
       ref={scrollerRef}
-      className="relative h-screen overflow-hidden"
+      data-lenis-prevent className="works-stream relative h-screen overflow-hidden"
     >
       <div ref={innerRef} className="flex flex-col gap-6 md:gap-8 p-4 md:p-6 lg:p-8 will-change-transform">
         {displayProjects.map((project, i) => (

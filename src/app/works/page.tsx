@@ -1,6 +1,5 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import { useMousePosition } from '@/hooks/useMousePosition';
 import CustomCursor from '@/components/CustomCursor';
 import Navbar from '@/components/Navbar';

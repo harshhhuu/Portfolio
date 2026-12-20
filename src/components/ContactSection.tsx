@@ -21,7 +21,7 @@ export default function ContactSection() {
   return (
     <section
       id="contact"
-      className="min-h-screen w-full py-32 md:py-48 px-6 md:px-12 lg:px-24 relative z-10 flex flex-col items-center justify-between bg-background"
+      className="min-h-screen w-full py-24 md:py-32 px-6 md:px-12 lg:px-24 relative z-10 flex flex-col items-center justify-between bg-background"
     >
       <div className="max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-4 gap-8 flex-1">
         {/* Left Column Label */}
@@ -33,25 +33,24 @@ export default function ContactSection() {
         <div className="lg:col-span-3 flex flex-col justify-between gap-16">
           {/* CTA Header */}
           <div className="flex flex-col gap-6">
-            <h2 className="text-4xl sm:text-6xl md:text-7xl font-black font-display tracking-tight uppercase leading-[1.0] split-text">
-              Let&apos;s build <br />
-              something <span className="italic font-light text-accent">extraordinary</span>.
+            <h2 className="text-5xl sm:text-7xl md:text-8xl font-normal font-serif tracking-tight leading-[1.0] split-text">
+              Let&apos;s <span className="italic text-accent">talk.</span>
             </h2>
-            <p className="text-textMuted max-w-lg font-medium leading-relaxed mt-4 reveal-on-scroll">
-              Have an idea, project, or opportunity you&apos;d like to discuss? Drop me a message, and let&apos;s make something memorable.
+            <p className="text-textMuted text-lg md:text-xl max-w-lg leading-relaxed mt-4 reveal-on-scroll">
+              For internships, collaborations or questions about my projects, email me or find me on LinkedIn.
             </p>
           </div>
 
           {/* Contact Methods */}
           <div className="flex flex-col gap-8 reveal-on-scroll">
             <div className="flex flex-col gap-2">
-              <span className="text-[10px] font-mono tracking-widest text-textMuted uppercase">
-                Direct Email // inbox.sys
+              <span className="text-base text-textMuted">
+                Direct Email
               </span>
               <Magnetic range={50} actionStrength={0.2}>
                 <a
                   href={`mailto:${SOCIALS.email}`}
-                  className="text-2xl sm:text-3xl md:text-4xl font-display font-bold text-white hover:text-accent transition-colors duration-300 cursor-pointer"
+                  className="text-[min(7vw,2.25rem)] tracking-tight font-semibold text-white hover:text-accent transition-colors duration-300 cursor-pointer"
                   onMouseEnter={() => setCursor('action', 'EMAIL', '#10B981')}
                   onMouseLeave={() => setCursor('default', '')}
                 >
@@ -62,15 +61,15 @@ export default function ContactSection() {
 
             <div className="flex flex-col sm:flex-row gap-8 sm:gap-16 mt-4">
               <div className="flex flex-col gap-2">
-                <span className="text-[10px] font-mono tracking-widest text-textMuted uppercase">
-                  LinkedIn // professional.net
+                <span className="text-base text-textMuted">
+                  LinkedIn
                 </span>
                 <Magnetic range={35} actionStrength={0.25}>
                   <a
                     href={SOCIALS.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-mono text-sm text-text hover:text-accent transition-colors duration-300 cursor-pointer"
+                    className="text-base text-text hover:text-accent transition-colors duration-300 cursor-pointer"
                     onMouseEnter={() => setCursor('action', 'VISIT', '#00E5FF')}
                     onMouseLeave={() => setCursor('default', '')}
                   >
@@ -80,15 +79,15 @@ export default function ContactSection() {
               </div>
 
               <div className="flex flex-col gap-2">
-                <span className="text-[10px] font-mono tracking-widest text-textMuted uppercase">
-                  GitHub // codebase.rep
+                <span className="text-base text-textMuted">
+                  GitHub
                 </span>
                 <Magnetic range={35} actionStrength={0.25}>
                   <a
                     href={SOCIALS.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-mono text-sm text-text hover:text-accent transition-colors duration-300 cursor-pointer"
+                    className="text-base text-text hover:text-accent transition-colors duration-300 cursor-pointer"
                     onMouseEnter={() => setCursor('action', 'CODE', '#A855F7')}
                     onMouseLeave={() => setCursor('default', '')}
                   >
@@ -100,12 +99,12 @@ export default function ContactSection() {
           </div>
 
           {/* Empty Space for the 3D Object at the bottom */}
-          <div className="h-24 md:h-32" />
+          <div className="h-4" />
         </div>
       </div>
 
       {/* Footer bottom details */}
-      <div className="max-w-6xl w-full mx-auto border-t border-border-custom pt-8 mt-16 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-mono text-textMuted">
+      <div className="max-w-6xl w-full mx-auto border-t border-border-custom pt-8 mt-16 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-textMuted">
         <span>© 2026 {PERSONAL.name.toUpperCase()} · ALL RIGHTS RESERVED</span>
         <div className="flex items-center gap-6">
           <span>DESIGNED & BUILT BY ME</span>

@@ -1,0 +1,86 @@
+.study {
+  width: min(1160px, 89%);
+  margin-inline: auto;
+  padding-block: clamp(7.5rem, 15vh, 11rem) 6rem;
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.65;
+}
+.study section { scroll-margin-top: 7rem; }
+.study section + section { margin-top: clamp(4rem, 8vw, 7.5rem); }
+.study-meta, .study nav {
+  display: flex;
+  align-items: center;
+  gap: .7rem 1.4rem;
+  flex-wrap: wrap;
+  font-size: 1rem;
+}
+.study-meta {
+  justify-content: space-between;
+  color: var(--color-textMuted);
+  border-bottom: 1px solid #ffffff29;
+  padding-bottom: 1rem;
+}
+.study a { color: var(--ink); text-underline-offset: .35em; }
+.study a:hover { text-decoration: underline; }
+.study-intro, .study-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 5%; }
+.study-intro { margin-block: clamp(2rem, 4vw, 4rem); align-items: center; }
+.study h1, .study h2 { font-family: var(--font-serif); line-height: 1.06; letter-spacing: -.048em; text-wrap: balance; }
+.study h1 { font-size: clamp(3rem, 7.45vw, 6.3rem); }
+.study h2 { font-size: clamp(2.2rem, 4vw, 3.6rem); }
+.study p { text-wrap: pretty; color: #d9d5cf; }
+.study-intro p { font-size: 1.1em; line-height: 1.48; }
+.study nav { margin-top: 1.2rem; }
+.study-row { grid-template-columns: 2fr 3fr; }
+.study h3 { color: var(--ink); margin-bottom: .6em; }
+.study h3 + p { font-size: 1rem; max-width: 32ch; }
+.screens { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; margin-top: 2rem; }
+.screen { width: 100%; display: block; position: relative; background: #1c1c21; cursor: zoom-in; }
+.screen img { width: 100%; aspect-ratio: 16/10; object-fit: contain; }
+.screen::after {
+  content: '⤢'; position: absolute; right: .65rem; bottom: .65rem;
+  color: white; background: #101015df; width: 2.5rem; line-height: 2.5rem; border-radius: 50%;
+}
+.study figcaption { color: var(--color-textMuted); font-size: 1rem; margin-top: .8rem; }
+.study dialog { margin: auto; width: 96vw; background: transparent; color: white; cursor: zoom-out; }
+.study dialog::backdrop { background: #08080bf5; }
+.study dialog img { max-height: 82dvh; object-fit: contain; width: 100%; height: auto; }
+.study dialog button { display: block; margin: 0 auto .8rem; padding: .4rem 1rem; cursor: pointer; }
+html:has(.study dialog[open]) { overflow: hidden; }
+.diagram {
+  --wire: color-mix(in srgb, var(--ink) 60%, transparent);
+  display: grid; grid-template-columns: 1fr 1fr 1.25fr; align-items: center;
+  gap: 8%; margin-block: 2rem 3rem; padding: clamp(1.2rem, 4vw, 4rem);
+  background: radial-gradient(#ffffff10 1px, transparent 1px) 0 0 / 18px 18px, #151519;
+  border: 1px solid #ffffff18;
+}
+.diagram-node {
+  position: relative; display: grid; gap: .3em; padding: 1.1rem;
+  background: #1b1b21; border: 1px solid #ffffff38;
+  font-size: 1.06rem; line-height: 1.4;
+}
+.diagram-node span { font-size: 1rem; color: #c5c0bc; }
+.diagram > .diagram-node:nth-child(2) { border-color: var(--ink); color: var(--ink); }
+.branches { display: grid; gap: 1.25rem; grid-auto-rows: 1fr; }
+.diagram-node::before, .branches .diagram-node::after { content: ''; position: absolute; }
+@media (min-width: 901px) {
+  .diagram { container-type: inline-size; }
+  .diagram > .diagram-node::before { left: 100%; top: 50%; width: calc(8cqw + 2px); border-top: 1px solid var(--wire); }
+  .diagram > .diagram-node:nth-child(2)::before { width: calc(4cqw + 2px); }
+  .branches .diagram-node::before { right: 100%; top: 50%; width: calc(4cqw + 1px); border-top: 1px solid var(--wire); }
+  .branches .diagram-node::after { right: calc(100% + 4cqw); top: -1.4rem; bottom: -1.4rem; border-left: 1px solid var(--wire); }
+  .branches .diagram-node:first-child::after { top: 50%; }
+  .branches .diagram-node:last-child::after { bottom: 50%; }
+}
+@media (max-width: 900px) {
+  .study-intro, .study-row, .screens, .diagram { grid-template-columns: 1fr; gap: 1.5rem; }
+  .study h1 { font-size: min(15vw, 6rem); }
+  .study p { max-width: 58ch; }
+  .study nav { gap: .65rem 1rem; }
+  .study-meta { font-size: .9rem; }
+  .branches { padding-left: 1.5rem; }
+  .diagram > .diagram-node::before { top: 100%; left: .75rem; height: calc(1.5rem + 2px); border-left: 1px solid var(--wire); }
+  .branches .diagram-node::before { right: 100%; top: 50%; width: .75rem; border-top: 1px solid var(--wire); }
+  .branches .diagram-node::after { left: -.75rem; top: -1.4rem; bottom: -1.4rem; border-left: 1px solid var(--wire); }
+  .branches .diagram-node:last-child::after { bottom: 50%; }
+}
+

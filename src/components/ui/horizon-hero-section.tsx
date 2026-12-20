@@ -38,7 +38,6 @@ export const HorizonHero = () => {
   const sectionLabelRef = useRef<HTMLDivElement>(null);
 
   const isLoaded = useScrollStore((s) => s.isLoaded);
-  const setCursorVariant = useScrollStore((s) => s.setCursorVariant);
 
   const smoothCameraPos = useRef({ x: 0, y: 30, z: 300 });
   const smoothVelocity = useRef(0);
@@ -86,6 +85,10 @@ export const HorizonHero = () => {
     refs.camera.position.set(0, 30, 300);
 
     // Renderer
+    if (!canvasRef.current.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'high-performance' })) {
+      setIsReady(true);
+      return;
+    }
     refs.renderer = new THREE.WebGLRenderer({
       canvas: canvasRef.current,
       antialias: true,
@@ -939,19 +942,13 @@ export const HorizonHero = () => {
       {/* Side menu vertical HUD */}
       <div
         ref={menuRef}
-        className="fixed left-6 top-1/2 -translate-y-1/2 flex flex-col items-center gap-6 z-20"
+        className="fixed left-6 top-1/2 -translate-y-1/2 hidden xl:flex flex-col items-center gap-6 z-20"
         style={{ visibility: 'hidden' }}
       >
-        <div className="flex flex-col gap-1.5 group cursor-pointer"
-             onMouseEnter={() => setCursorVariant('hover')}
-             onMouseLeave={() => setCursorVariant('default')}>
-          <span className="w-4 h-[1px] bg-white group-hover:bg-accent group-hover:w-5 transition-all duration-300"></span>
-          <span className="w-3 h-[1px] bg-white group-hover:bg-accent group-hover:w-5 transition-all duration-300"></span>
-          <span className="w-4 h-[1px] bg-white group-hover:bg-accent group-hover:w-5 transition-all duration-300"></span>
-        </div>
+
         <div
           ref={hudLabelRef}
-          className="text-[9px] font-mono tracking-widest text-textMuted uppercase select-none mt-4 font-bold min-h-[100px]"
+          className="text-xs font-mono tracking-widest text-textMuted uppercase select-none mt-4 font-bold min-h-[100px]"
           style={{ writingMode: 'vertical-rl' }}
         >
           SYS.HORIZON
@@ -959,28 +956,28 @@ export const HorizonHero = () => {
       </div>
 
       {/* Hero content overlay */}
-      <div className="relative z-10 max-w-6xl mx-auto flex flex-col justify-center min-h-screen pointer-events-none px-6 md:px-12 lg:px-24">
+      <div className="relative z-10 max-w-6xl mx-auto flex flex-col justify-center min-h-screen py-32 pointer-events-none px-6 md:px-12 lg:px-24">
         <div className="flex flex-col">
           <h1
             ref={titleRef}
-            className="text-6xl sm:text-8xl md:text-9xl font-black font-display tracking-tighter uppercase leading-[0.85] text-white"
+            className="text-[clamp(3rem,14vw,9rem)] font-black font-display tracking-[-.065em] uppercase leading-[.92] text-white"
             style={{ visibility: 'hidden' }}
           >
             {PERSONAL.name.split(' ')[0]}<br />
-            <span className="text-accent font-light italic">{PERSONAL.name.split(' ')[1]}</span>
+            <span className="text-accent font-serif normal-case tracking-[-.055em] font-normal italic">{PERSONAL.name.split(' ')[1]}</span>
           </h1>
           
           <div
             ref={subtitleRef}
-            className="mt-8 text-xs sm:text-sm md:text-base font-mono uppercase tracking-widest text-textMuted max-w-lg flex flex-col gap-2"
+            className="mt-9 text-base md:text-lg font-semibold tracking-normal text-accent max-w-xl flex flex-col gap-2"
             style={{ visibility: 'hidden' }}
           >
             <p className="flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-              {PERSONAL.title} · {PERSONAL.location}
+              {PERSONAL.title} &middot; {PERSONAL.location}
             </p>
-            <p className="font-sans text-lg text-white font-medium normal-case tracking-normal mt-2 leading-relaxed">
-              {PERSONAL.tagline}. Beyond boundaries, shape the digital tomorrow.
+            <p className="font-sans text-lg md:text-2xl text-white font-normal normal-case tracking-normal mt-2 leading-relaxed">
+              {PERSONAL.tagline}
             </p>
           </div>
         </div>
@@ -989,7 +986,7 @@ export const HorizonHero = () => {
       {/* Bottom Scroll progress HUD */}
       <div
         ref={scrollProgressRef}
-        className="fixed bottom-8 left-12 right-12 z-20 flex items-center justify-between pointer-events-none font-mono text-[9px] text-textMuted"
+        className="absolute bottom-8 left-6 right-6 md:left-12 md:right-12 z-20 flex items-center justify-between pointer-events-none font-mono text-xs text-textMuted"
         style={{ visibility: 'hidden' }}
       >
         <span className="tracking-widest uppercase">SCROLL TO EXPLORE</span>

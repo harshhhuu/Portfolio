@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-space-grotesk), sans-serif;
-  --font-display: var(--font-archivo), sans-serif;
-  --font-serif: var(--font-serif), Georgia, serif;
-  --font-cormorant: var(--font-cormorant), 'Cormorant Garamond', Georgia, serif;
+  --font-sans: "Segoe UI", system-ui, sans-serif;
+  --font-display: "Helvetica Neue", Arial, sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
+  --font-cormorant: Georgia, "Times New Roman", serif;
   --color-background: #0E0E12;
   --color-foreground: #EDE8E3;
   --color-accent: #D4A574;
@@ -13,7 +13,7 @@
   --color-card: #141418;
   --color-border-custom: #252228;
   --color-text: #EDE8E3;
-  --color-textMuted: #9A938B;
+  --color-textMuted: #BEB8B1;
 }
 
 :root {
@@ -21,17 +21,11 @@
   --foreground: #EDE8E3;
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
 html, body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  overflow-x: clip;
   scrollbar-width: thin;
   scrollbar-color: #252228 #0E0E12;
   scroll-behavior: smooth;
@@ -143,4 +137,20 @@ html.lenis, html.lenis body {
 }
 .works-card:hover {
   transform: scale(1.01);
+}
+
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 5px; }
+#about p, #contact p { text-wrap: pretty; }
+#about li { line-height: 1.55; }
+@media (max-width: 600px) {
+  header nav { gap: clamp(.45rem, 3vw, 1.1rem); }
+  header nav a { font-size: clamp(.77rem, 3.6vw, .95rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html, body { scroll-behavior: auto; }
+}
+
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .works-stream { overflow-y: auto; padding-top: 5.5rem; }
+  .works-stream .works-card:nth-child(n+7) { display: none; }
 }

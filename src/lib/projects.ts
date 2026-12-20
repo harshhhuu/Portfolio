@@ -1,167 +1,145 @@
-export interface ProjectContentBlock {
-  type: 'text' | 'image' | 'image-pair' | 'video';
-  heading?: string;
-  paragraph?: string;
-  src?: string;         // For single image or video
-  srcLeft?: string;     // For image-pair
-  srcRight?: string;    // For image-pair
-  alt?: string;
-  altLeft?: string;
-  altRight?: string;
-}
+type NodeLabel = [name: string, detail: string];
 
 export interface Project {
   id: string;
   slug: string;
   index: string;
   title: string;
-  description: string;
-  tags: string[];
-  color: string;       // Accent color for the card
-  image: string;       // 16:9 Cinematic background image (cover)
-  link?: string;       // External link (optional)
-  github?: string;     // GitHub link (optional)
-
-  // Detail page fields
   client: string;
   year: string;
-  services: string[];
-  intro: string;       // Short intro for the detail hero
-  content: ProjectContentBlock[];
+  description: string;
+  color: string;
+  image: string;
+  film: string;
+  preview: string;
+  github: string;
+  link?: string;
+  story: string;
+  question: string;
+  detail: string;
+  stack: string[];
+  input: NodeLabel;
+  core: NodeLabel;
+  branches: NodeLabel[];
+  captions: [string, string];
 }
 
-export const PROJECTS: Project[] = [
+const github = 'https://github.com/harshhhuu/';
+
+const studies: Omit<Project, 'index' | 'slug' | 'film' | 'preview' | 'image'>[] = [
   {
-    id: 'pos-saas',
-    slug: 'pos-saas',
-    index: '01',
-    title: 'Cloud-Native Multi-Tenant POS SaaS',
-    description:
-      'Full-stack POS platform with role-based access for Super Admins, Branch Managers & Cashiers. Real-time analytics, Stripe/Razorpay payments, and centralized inventory across multiple stores.',
-    tags: ['React', 'Redux', 'Tailwind CSS', 'Spring Boot', 'MySQL', 'Stripe'],
-    color: '#A8C5DA',
-    image: '/images/pos-saas.png',
-    client: 'Personal Project',
-    year: '2024',
-    services: ['Full-Stack Development', 'UI/UX Design', 'Cloud Architecture'],
-    intro:
-      'A comprehensive point-of-sale platform built from the ground up to serve multi-tenant retail businesses. Designed for scale, security, and seamless real-time operations across distributed store networks.',
-    content: [
-      {
-        type: 'text',
-        heading: 'Rethinking Retail Infrastructure',
-        paragraph:
-          'Traditional POS systems are monolithic, expensive, and difficult to scale. This project reimagines the retail backbone as a cloud-native SaaS platform — multi-tenant by design, with role-based access control that spans from Super Admins overseeing the entire chain down to individual Cashiers processing transactions.',
-      },
-      {
-        type: 'image',
-        src: '/images/pos-saas.png',
-        alt: 'POS Dashboard Overview',
-      },
-      {
-        type: 'text',
-        heading: 'Real-Time Analytics & Payments',
-        paragraph:
-          'Every transaction flows through a unified pipeline that feeds real-time dashboards. Integrated Stripe and Razorpay gateways handle payment processing, while WebSocket connections push live updates to all connected terminals. Inventory syncs across branches in milliseconds, not minutes.',
-      },
-      {
-        type: 'image',
-        src: '/images/pos-saas.png',
-        alt: 'Analytics Dashboard',
-      },
+    id: 'ghostdesk', title: 'GhostDesk', client: 'Capstone project', year: '2026', color: '#ABC6FF',
+    github: github + 'GhostDesk---Desktop-Automation-Agent',
+    description: 'A Windows assistant that answers questions about your files and carries out tasks on your desktop.',
+    question: 'Which invoice is wrong?',
+    story: 'Three invoices, three totals, one discrepancy. Drop the files into the chat and ask GhostDesk to compare them. The answer stays alongside the original question, so you can follow up without attaching everything again.',
+    stack: ['Electron', 'React', 'TypeScript', 'Python', 'SQLite', 'Gemini', 'Ollama'],
+    input: ['Windows app', 'React chat inside Electron'],
+    core: ['Python service', 'Routes questions and tasks'],
+    branches: [
+      ['Model provider', 'Gemini or local Ollama'],
+      ['Desktop tools', 'Browser, files and Office'],
+      ['Local storage', 'Conversations in SQLite'],
     ],
+    detail: 'A question only needs the conversation and relevant file contents. It skips desktop automation entirely. A task can use browser and Office tools, with a review step for consequential actions. Chat history lives on the device, but the model setting determines where the prompt and attachments are processed.',
+    captions: ['The chat workspace for questions about files.', 'The tools available to a desktop workflow.'],
   },
   {
-    id: 'access-ai',
-    slug: 'access-ai',
-    index: '02',
-    title: 'AccessAI — AI Accessibility Platform',
-    description:
-      'AI-powered accessibility platform with real-time sign language recognition, cognitive text simplification, automated image captioning, and voice-controlled navigation. Microservices architecture with WebSocket streaming.',
-    tags: ['React', 'Node.js', 'Fastify', 'TensorFlow', 'PostgreSQL', 'Prisma'],
-    color: '#B5C9A8',
-    image: '/images/access-ai.png',
-    client: 'Hackathon Project',
-    year: '2024',
-    services: ['AI/ML Engineering', 'Microservices', 'Accessibility Design'],
-    intro:
-      'An AI-driven platform that breaks down digital barriers for users with disabilities. Real-time sign language recognition, cognitive text simplification, and voice-controlled navigation — all powered by a microservices architecture with WebSocket streaming.',
-    content: [
-      {
-        type: 'text',
-        heading: 'Accessibility as a First-Class Feature',
-        paragraph:
-          'The web should be for everyone. AccessAI approaches accessibility not as an afterthought but as the core product. Using TensorFlow models for real-time sign language recognition and NLP pipelines for cognitive text simplification, the platform adapts content to meet users where they are.',
-      },
-      {
-        type: 'image',
-        src: '/images/access-ai.png',
-        alt: 'AccessAI Interface',
-      },
-      {
-        type: 'text',
-        heading: 'Distributed Intelligence',
-        paragraph:
-          'Each AI capability runs as an independent microservice — sign language recognition, image captioning, text simplification, and voice navigation — all orchestrated through a Fastify gateway with WebSocket streaming for sub-second response times. PostgreSQL with Prisma ORM handles persistent state.',
-      },
-      {
-        type: 'image',
-        src: '/images/access-ai.png',
-        alt: 'Architecture Diagram',
-      },
+    id: 'incisorai', title: 'IncisorAI', client: 'Coral Hackathon', year: '2026', color: '#85F4C7',
+    github: github + 'Incisor-AI',
+    description: 'An investigation workspace that connects production alerts to error traces, deployments and code changes.',
+    question: 'What changed before checkout failed?',
+    story: 'In the film, the checkout service starts returning 502 errors shortly after a deployment. An engineer follows the alert back to a code change and collects the evidence in a report the next person on call can read.',
+    stack: ['Next.js', 'TypeScript', 'Express', 'Coral', 'SQLite', 'Server-sent events'],
+    input: ['Next.js workspace', 'Chat, incident view and SQL editor'],
+    core: ['Express API', 'Classifies the investigation request'],
+    branches: [
+      ['Coral bridge', 'Queries connected tools'],
+      ['Local analysis', 'SQL and root cause rules'],
+      ['Incident store', 'SQLite and memory cache'],
     ],
+    detail: 'Coral lets the server query tools like GitHub, Sentry and PagerDuty through a shared interface. The local language engine translates supported questions into SQL and applies rules to identify likely causes. A query guard checks SQL before execution. The anomaly watcher streams updates back to the browser as new signals arrive.',
+    captions: ['Incident counts returned inside the investigation chat.', 'The investigation continues with a follow-up request.'],
   },
   {
-    id: 'aura-ai',
-    slug: 'aura-ai',
-    index: '03',
-    title: '"Aura" — Autonomous Agentic AI',
-    description:
-      'LLM-powered content orchestration engine using LangChain. Deterministic agentic workflow with custom tool definitions, Google Search API for grounding, and structured JSON output generation.',
-    tags: ['Python', 'LangChain', 'Gemini', 'REST APIs', 'JSON'],
-    color: '#D4A574',
-    image: '/images/aura-ai.png',
-    client: 'Research Project',
-    year: '2025',
-    services: ['AI Engineering', 'Prompt Engineering', 'API Design'],
-    intro:
-      'An autonomous content orchestration engine that combines LLM reasoning with deterministic tool execution. Aura doesn\'t just generate — it researches, validates, and structures outputs with grounded accuracy.',
-    content: [
-      {
-        type: 'text',
-        heading: 'Beyond Simple Generation',
-        paragraph:
-          'Large language models are powerful but unreliable when left unchecked. Aura wraps Gemini in a deterministic agentic framework built with LangChain — custom tool definitions gate every external interaction, Google Search API provides real-time grounding, and structured JSON schemas enforce output consistency.',
-      },
-      {
-        type: 'image',
-        src: '/images/aura-ai.png',
-        alt: 'Aura Workflow Diagram',
-      },
-      {
-        type: 'text',
-        heading: 'Orchestration, Not Automation',
-        paragraph:
-          'The distinction matters. Automation replaces human effort; orchestration amplifies it. Aura\'s agentic workflow lets the AI reason about which tools to invoke, when to search for ground truth, and how to structure its final output — all while maintaining deterministic control flow that humans can audit and trust.',
-      },
-      {
-        type: 'image',
-        src: '/images/aura-ai.png',
-        alt: 'Agentic Pipeline',
-      },
+    id: 'hawkeye', title: 'HawkEye', client: 'Academic project', year: '2026', color: '#FFBE83',
+    github: github + 'HawkEye-AI-Security-Operations-Center',
+    link: 'https://harshhhuu.github.io/HawkEye-AI-Security-Operations-Center/',
+    description: 'A local security console for reviewing suspicious network traffic and comparing detection models.',
+    question: 'Which alerts deserve attention?',
+    story: 'HawkEye turns a batch of network flows into a review queue. Open a row to see how the models voted, which features look unusual and whether related activity appears elsewhere. An analyst can record a decision and simulate a response without changing the network.',
+    stack: ['Python', 'Random Forest', 'XGBoost', 'Isolation Forest', 'UNSW-NB15'],
+    input: ['Network flows', 'CSV import or sample batch'],
+    core: ['Feature check', 'Selects a scoring method'],
+    branches: [
+      ['Full feature set', 'Two of three votes flag a flow'],
+      ['Limited features', 'Batch Isolation Forest'],
     ],
+    detail: 'With all 39 features, Random Forest, XGBoost and Isolation Forest each vote on the flow. With fewer features, a separate Isolation Forest looks for outliers within the batch, targeting 15%. Both paths feed the incident queue. Reference labels come in after scoring so the workbench can count false alarms and missed attacks independently.',
+    captions: ['Operations overview with alert severity and the review queue.', 'ROC curves and a confusion matrix in the model workbench.'],
+  },
+  {
+    id: 'pos-saas', title: 'Inventa POS', client: 'Retail platform', year: '2024', color: '#A8C5DA',
+    github: 'https://github.com/Kiran-Shetty-afk/Inventa-POS',
+    description: 'A point-of-sale system that connects the checkout counter to branch inventory and store reports.',
+    question: 'Who gets the last item?',
+    story: 'Two cashiers can put the same product in their carts while only one unit remains. When either cashier checks out, the server has to check stock at that specific branch before it can accept the order.',
+    stack: ['React', 'Redux Toolkit', 'Java', 'Spring Boot', 'JPA', 'MySQL'],
+    input: ['React client', 'Cashier and manager views'],
+    core: ['Spring Boot API', 'Role and branch context'],
+    branches: [
+      ['Checkout', 'Order items and refunds'],
+      ['Inventory', 'Stock by branch and product'],
+      ['Reporting', 'Shift totals and store trends'],
+    ],
+    detail: 'The order service asks the inventory service to deduct each quantity. A database transaction locks the matching inventory rows for update, checks the available units and rejects an excessive deduction. MySQL holds the orders and stock records that support the branch and store dashboards.',
+    captions: ['The cashier terminal with a product catalogue and cart.', 'Store sales and daily order totals in the admin dashboard.'],
+  },
+  {
+    id: 'access-ai', title: 'AccessAI', client: 'Hackathon project', year: '2024', color: '#B5C9A8',
+    github: github + 'Access---AI-AI-Powered-Digital-Accessibility-Platform',
+    description: 'Web tools for people with disabilities, including sign language captions, image descriptions and text simplification.',
+    question: 'How can people with disabilities navigate the web and communicate on video calls?',
+    story: 'A reader can simplify a dense passage, ask for a description of an image or use voice commands to move through a page. In a sign call, the camera becomes an input device and the app can speak the recognized text aloud.',
+    stack: ['React', 'Fastify', 'Prisma', 'PostgreSQL', 'MediaPipe', 'TensorFlow', 'WebSockets'],
+    input: ['Browser', 'React tools and camera input'],
+    core: ['Fastify gateway', 'HTTP and WebSocket requests'],
+    branches: [
+      ['Sign inference', 'Python and TensorFlow'],
+      ['Language and vision', 'Hugging Face APIs'],
+      ['Persistent data', 'Prisma and PostgreSQL'],
+    ],
+    detail: 'The sign workflow starts with MediaPipe locating hand landmarks in camera frames. The recognition model uses those points to classify gestures, which the interface presents as text or speech. Text and image requests take a separate path through the API, so a reader can use those tools without starting a camera session.',
+    captions: ['The text simplifier for rewriting a passage in plain language.', 'The image describer turns visual content into text.'],
+  },
+  {
+    id: 'aura-ai', title: 'Aura', client: 'Social media agent', year: '2025', color: '#E8B683',
+    github: github + 'social-media-agent',
+    description: 'A writing assistant that turns briefs, images and video into social posts for a person to review.',
+    question: 'When is a draft ready to publish?',
+    story: 'Give Aura a topic, a tone and an audience. Add a photo or a clip if the post needs visual context. The draft appears in a review queue where you can read it in full, approve it or reject it.',
+    stack: ['Python', 'FastAPI', 'LangChain', 'Gemini', 'SerpAPI', 'Discord'],
+    input: ['Content brief', 'Task, tone, audience and media'],
+    core: ['FastAPI', 'Selects a generation path'],
+    branches: [
+      ['Text', 'LangChain and Google Search'],
+      ['Image', 'Gemini vision analysis'],
+      ['Video', 'Sampled frames for Gemini'],
+    ],
+    detail: 'The text agent can search for recent context before writing. For video, the processor samples three frames by default, so it can miss events between them. Every path writes a pending draft to a JSON queue. A background worker checks for approved posts and sends them through a Discord webhook.',
+    captions: ['A sample GhostDesk brief and its pending draft.', 'The expanded review view with sample copy.'],
   },
 ];
 
-// Placeholder slot for future projects
-export const HAS_MORE_PROJECTS = true;
+export const PROJECTS: Project[] = studies.map((study, i) => ({
+  ...study,
+  slug: study.id,
+  index: String(i + 1).padStart(2, '0'),
+  image: '/images/' + study.id + (i < 3 ? '.jpg' : '-film.jpg'),
+  film: '/films/' + study.id + '.mp4',
+  preview: '/films/' + study.id + '-preview.mp4',
+}));
 
-// Helper to find a project by slug
-export function getProjectBySlug(slug: string): Project | undefined {
-  return PROJECTS.find((p) => p.slug === slug);
-}
-
-// Helper to get other projects (excluding current)
-export function getOtherProjects(currentSlug: string): Project[] {
-  return PROJECTS.filter((p) => p.slug !== currentSlug);
-}
+export const FEATURED_PROJECTS = PROJECTS;
+export const getProjectBySlug = (slug: string) => PROJECTS.find(p => p.slug === slug);
+export const getOtherProjects = (slug: string) => PROJECTS.filter(p => p.slug !== slug);

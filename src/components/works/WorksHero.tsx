@@ -54,9 +54,9 @@ export default function WorksHero() {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full flex flex-col justify-between"
+      className="relative w-full h-full flex flex-col justify-center"
       style={{
-        paddingTop: 'clamp(160px, 23vh, 240px)',
+        paddingTop: 'clamp(88px, 12vh, 130px)',
         paddingLeft: 'clamp(48px, 6.5vw, 100px)',
         paddingRight: 'clamp(24px, 4vw, 64px)',
         paddingBottom: 'clamp(36px, 6vh, 56px)',
@@ -66,7 +66,7 @@ export default function WorksHero() {
       <div className="w-full">
         <span
           ref={labelRef}
-          className="font-mono text-[11px] tracking-[0.25em] uppercase text-textMuted/75 mb-6 md:mb-8 block"
+          className="font-mono text-sm tracking-widest uppercase text-textMuted mb-6 md:mb-8 block"
         >
           Projects
         </span>
@@ -87,7 +87,7 @@ export default function WorksHero() {
             lineHeight={1.2}
             fontWeight="400"
             fontStyle="italic"
-            fontFamily="var(--font-cormorant), 'Cormorant Garamond', 'Playfair Display', Georgia, serif"
+            fontFamily="Georgia, serif"
             colorBack="#F5EFEB"
             colorInner="#D4A574"
             colors={["#FFFFFF", "#F3E5D8", "#D4A574"]}
@@ -95,14 +95,14 @@ export default function WorksHero() {
         </div>
       </div>
 
-      {/* Bottom Group: Description + Back to Start Portal + Filter */}
+      {/* Bottom Group: Description + Back home Portal + Filter */}
       <div ref={bottomRef} className="flex items-end justify-between w-full pt-8">
         <div className="flex flex-col gap-3.5">
-          <p className="text-textMuted/70 text-xs md:text-sm max-w-[280px] leading-relaxed">
-            Every project tells a story of creativity, strategy, and impact.
+          <p className="text-text text-lg lg:text-xl max-w-[36ch] leading-relaxed">
+            Open a project to watch the film, explore the interface and see how the system works.
           </p>
 
-          {/* Interactive Back to Start Portal Button */}
+          {/* Interactive Back home Portal Button */}
           <Link
             href="/"
             onClick={() => useScrollStore.getState().setCursor('default', '')}
@@ -121,19 +121,12 @@ export default function WorksHero() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
               </svg>
             </span>
-            <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-textMuted group-hover/back:text-white transition-colors duration-300">
-              Back to Start
+            <span className="font-mono text-base text-textMuted group-hover/back:text-white transition-colors duration-300">
+              Back home
             </span>
           </Link>
         </div>
 
-        <span
-          className="font-mono text-[11px] tracking-widest text-textMuted/60 hover:text-accent transition-colors duration-300 cursor-pointer hidden sm:block uppercase"
-          onMouseEnter={() => useScrollStore.getState().setCursor('action', 'FILTER', '#D4A574')}
-          onMouseLeave={() => useScrollStore.getState().setCursor('default', '')}
-        >
-          Filter +
-        </span>
       </div>
     </div>
   );
